@@ -40,7 +40,7 @@ def integrar_dados():
         df_produto,
         on="id_produto",
         how="left",
-        validate="many_to_one"
+        validate="many_to_one" # isso se refere a validação do relacionamento entre as tabelas, garantindo que cada venda tenha um cliente e um produto correspondente
     )
 
     df_final.to_csv(
