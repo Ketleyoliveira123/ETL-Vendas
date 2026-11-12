@@ -66,6 +66,15 @@ def test_duplicata_exata_e_rejeitada(tmp_path):
     assert rejeitadas["motivo_rejeicao"].tolist() == ["venda duplicada"]
 
 
+def test_duplicata_com_id_diferente_e_rejeitada(tmp_path):
+    vendas = "1,1,101,1,250.0,2026-01-01\n2,1,101,1,250.0,2026-01-01\n"
+    resumo, processed = rodar_limpeza(tmp_path, vendas)
+
+    assert resumo == {"lidas": 2, "aprovadas": 1, "rejeitadas": 1}
+    rejeitadas = pd.read_csv(processed / "vendas_rejeitadas.csv")
+    assert rejeitadas["id_venda"].tolist() == [2]
+
+
 def test_mesmo_id_com_valores_diferentes_levanta_erro(tmp_path):
     vendas = "1,1,101,1,250.0,2026-01-01\n1,1,101,2,250.0,2026-01-01\n"
     with pytest.raises(ValueError, match="conflitantes"):

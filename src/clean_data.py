@@ -61,9 +61,14 @@ def limpar_dados(raw_dir=RAW_DIR, processed_dir=PROCESSED_DIR):
     total_inicial = len(df_venda)
     rejeitados = []
 
-    # Duplicatas exatas são descartadas; mesmo id_venda com valores diferentes é erro
+    # Duplicatas (mesmo conteúdo, mesmo com id_venda diferente) são descartadas;
+    # mesmo id_venda com valores diferentes é erro
+    colunas_conteudo = [c for c in df_venda.columns if c != "id_venda"]
     df_venda = _rejeitar(
-        df_venda, df_venda.duplicated(keep="first"), "venda duplicada", rejeitados
+        df_venda,
+        df_venda.duplicated(subset=colunas_conteudo, keep="first"),
+        "venda duplicada",
+        rejeitados,
     )
     conflitos = df_venda.loc[df_venda["id_venda"].duplicated(keep=False), "id_venda"]
     if not conflitos.empty:
@@ -109,6 +114,7 @@ def limpar_dados(raw_dir=RAW_DIR, processed_dir=PROCESSED_DIR):
     colunas_auxiliares = ["_qtd", "_preco", "_data"]
     if rejeitados:
         df_rejeitados = pd.concat(rejeitados).drop(columns=colunas_auxiliares, errors="ignore")
+        df_rejeitados["id_cliente"] = df_rejeitados["id_cliente"].astype("Int64")
     else:
         df_rejeitados = pd.DataFrame(columns=[*df_venda.columns, "motivo_rejeicao"])
 
