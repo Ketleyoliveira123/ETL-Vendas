@@ -1,0 +1,141 @@
+.diagrama {
+  --cor-linha: rgb(196 181 253 / 35%);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: calc(var(--raio) + 6px);
+  background:
+    radial-gradient(28rem 20rem at 70% 0%, rgb(124 58 237 / 22%), transparent 70%),
+    linear-gradient(180deg, rgb(29 18 51 / 80%), rgb(19 19 27 / 80%));
+  overflow: hidden;
+}
+
+/* a linha do fluxo, atrás dos marcadores */
+.diagrama::before {
+  content: '';
+  position: absolute;
+  top: var(--espaco-6);
+  bottom: var(--espaco-6);
+  left: calc(var(--espaco-5) + 1.0625rem);
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--cor-linha) 8%, var(--cor-roxo) 55%, var(--cor-linha) 92%, transparent);
+}
+
+/* um dado percorrendo o fluxo: só para quem não pediu movimento reduzido */
+.diagrama::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--espaco-5) + 1.0625rem - 3px);
+  top: var(--espaco-6);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-lilas-claro);
+  box-shadow: 0 0 12px 3px rgb(167 139 250 / 70%);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagrama::after {
+    animation: percorrer 6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+}
+
+@keyframes percorrer {
+  0% {
+    top: var(--espaco-6);
+    opacity: 0;
+  }
+
+  8%,
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    top: calc(100% - var(--espaco-6));
+    opacity: 0;
+  }
+}
+
+.no {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 2.25rem;
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+  font-weight: 550;
+}
+
+.marcador {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  background: var(--cor-superficie);
+}
+
+.marcador::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--cor-lilas);
+}
+
+.grupo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin-left: -0.5rem;
+  padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) 0.5rem;
+  border: 1px solid rgb(139 92 246 / 35%);
+  border-radius: var(--raio);
+  background: rgb(124 58 237 / 7%);
+}
+
+.rotuloGrupo {
+  position: relative;
+  z-index: 1;
+  padding-left: 2.75rem;
+  color: var(--cor-lilas);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.etapa .marcador {
+  width: 2.25rem;
+  height: 1.75rem;
+  border: 0;
+  background: transparent;
+}
+
+.etapa .marcador::after {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid var(--cor-roxo);
+  background: var(--cor-fundo);
+}
+
+.destino .marcador {
+  border-color: var(--cor-roxo);
+  background: var(--cor-roxo-forte);
+  box-shadow: var(--brilho-ativo);
+}
+
+.destino .marcador::after {
+  background: #fff;
+}

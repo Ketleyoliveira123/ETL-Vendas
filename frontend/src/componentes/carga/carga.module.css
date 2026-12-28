@@ -1,0 +1,141 @@
+/* --- seletor de arquivo --- */
+.seletor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio);
+  background: var(--cor-superficie-elevada);
+}
+
+.seletor[data-problema='true'] {
+  border-style: solid;
+  border-color: var(--cor-erro);
+}
+
+.rotuloSeletor {
+  font-weight: 600;
+}
+
+.nomeTecnico {
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 400;
+}
+
+/* O texto de status do campo nativo ("Nenhum arquivo escolhido") fica invisível: a linha
+   de descrição abaixo já mostra o nome e o tamanho. Botão, foco e rótulo continuam nativos. */
+.campoArquivo {
+  max-width: 100%;
+  color: transparent;
+  font-size: var(--texto-sm);
+}
+
+.campoArquivo::file-selector-button {
+  margin-right: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campoArquivo:hover:not(:disabled)::file-selector-button {
+  border-color: var(--cor-roxo);
+  color: var(--cor-lilas);
+}
+
+.descricaoSeletor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+
+.nomeArquivo {
+  color: var(--cor-texto);
+}
+
+.problema {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+/* --- ocorrências e tabelas --- */
+.ocorrencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.subtitulo {
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.listaOcorrencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  max-height: 18rem;
+  margin: 0;
+  padding-left: var(--espaco-5);
+  overflow-y: auto;
+  color: var(--cor-texto);
+}
+
+.local {
+  color: var(--cor-lilas);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+}
+
+.nota {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.tabela caption {
+  margin-bottom: var(--espaco-2);
+}
+
+.tabela th,
+.tabela td {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+}
+
+.tabela th {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.quebra {
+  overflow-wrap: anywhere;
+}

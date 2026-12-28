@@ -235,3 +235,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SalesFlow - API e execuções
+data/runs/
+data/backups/
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# SalesFlow - Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+# SalesFlow - Showcase
+showcase/node_modules/
+showcase/dist/

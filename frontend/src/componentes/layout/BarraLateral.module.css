@@ -1,0 +1,111 @@
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5) var(--espaco-3);
+  background: var(--cor-superficie);
+  border-right: 1px solid var(--cor-borda);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) var(--espaco-3);
+  color: var(--cor-texto);
+  font-size: var(--texto-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.iconeMarca {
+  color: var(--cor-lilas);
+  filter: drop-shadow(0 0 6px rgb(167 139 250 / 55%));
+}
+
+.sufixo {
+  color: var(--cor-lilas);
+  font-weight: 500;
+  font-size: var(--texto-sm);
+  letter-spacing: 0.08em;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-sm);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background var(--transicao),
+    color var(--transicao);
+}
+
+.item:hover {
+  background: var(--cor-superficie-elevada);
+  color: var(--cor-texto);
+}
+
+/* item ativo: fundo roxo translúcido, texto lilás e um filete com brilho */
+.item[aria-current='page'] {
+  background: var(--cor-roxo-translucido);
+  color: var(--cor-lilas);
+}
+
+.item[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--espaco-3));
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--cor-roxo);
+  box-shadow: var(--brilho-ativo);
+}
+
+/* celular e tablet estreito: vira gaveta sob a barra superior */
+@media (max-width: 899px) {
+  .barra {
+    position: fixed;
+    inset: var(--altura-barra-superior) auto 0 0;
+    z-index: 20;
+    width: min(var(--largura-barra-lateral), 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 200ms ease,
+      visibility 200ms;
+  }
+
+  .barra[data-aberta='true'] {
+    transform: none;
+    visibility: visible;
+    box-shadow: 8px 0 32px rgb(0 0 0 / 55%);
+  }
+
+  .marca {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra {
+    transition: none;
+  }
+}

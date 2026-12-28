@@ -1,0 +1,12 @@
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-6);
+  max-width: var(--largura-conteudo);
+  margin: var(--espaco-secao) auto 0;
+  padding: var(--espaco-6) var(--margem-lateral) var(--espaco-7);
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}

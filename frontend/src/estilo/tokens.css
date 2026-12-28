@@ -1,0 +1,73 @@
+/*
+ * Tokens visuais do SalesFlow: tema escuro (preto e grafite), roxo para ações e lilás
+ * para destaques. O brilho neon é reservado a foco, item ativo e ação principal.
+ *
+ * Contraste (WCAG 2, calculado sobre --cor-fundo #0b0b10):
+ *   --cor-texto        #ececf3  16,7:1
+ *   --cor-texto-suave  #a6a6bb   8,2:1 (7,7:1 sobre --cor-superficie)
+ *   --cor-texto-fraco  #7a7a90   4,7:1 (mínimo AA para texto normal: use com parcimônia)
+ *   --cor-lilas        #c4b5fd  10,6:1
+ * Branco sobre --cor-roxo-forte (#7c3aed): 5,7:1 (botões).
+ */
+:root {
+  color-scheme: dark;
+
+  /* superfícies */
+  --cor-fundo: #0b0b10;
+  --cor-superficie: #13131b;
+  --cor-superficie-elevada: #1a1a24;
+  --cor-borda: #272733;
+  --cor-borda-forte: #363645;
+
+  /* texto */
+  --cor-texto: #ececf3;
+  --cor-texto-suave: #a6a6bb;
+  --cor-texto-fraco: #7a7a90;
+
+  /* destaque */
+  --cor-roxo: #8b5cf6;
+  --cor-roxo-forte: #7c3aed;
+  --cor-lilas: #c4b5fd;
+  --cor-roxo-translucido: rgb(139 92 246 / 14%);
+
+  /* estados (sempre acompanhados de ícone ou texto, nunca só a cor) */
+  --cor-sucesso: #4ade80;
+  --cor-alerta: #fbbf24;
+  --cor-erro: #f87171;
+
+  /* brilho neon discreto */
+  --brilho-foco: 0 0 0 2px var(--cor-fundo), 0 0 0 4px var(--cor-lilas), 0 0 14px rgb(167 139 250 / 45%);
+  --brilho-ativo: 0 0 12px rgb(139 92 246 / 35%);
+
+  /* tipografia */
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fonte-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: 1.625rem;
+
+  /* espaçamento e forma */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --raio: 10px;
+  --raio-sm: 6px;
+
+  /* layout */
+  --largura-barra-lateral: 15rem;
+  --altura-barra-superior: 3.5rem;
+  --largura-conteudo: 72rem;
+
+  --transicao: 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao: 0ms;
+  }
+}

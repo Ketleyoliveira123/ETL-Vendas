@@ -1,0 +1,105 @@
+.aplicacao {
+  display: grid;
+  grid-template-columns: var(--largura-barra-lateral) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.pular {
+  position: absolute;
+  left: var(--espaco-4);
+  top: var(--espaco-2);
+  z-index: 50;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-sm);
+  background: var(--cor-roxo-forte);
+  color: #fff;
+  font-size: var(--texto-sm);
+  transform: translateY(-200%);
+}
+
+.pular:focus-visible {
+  transform: none;
+}
+
+/* só aparece no celular */
+.barraSuperior {
+  display: none;
+}
+
+.conteudo {
+  min-width: 0;
+  padding: var(--espaco-6);
+  outline: none;
+}
+
+.conteudo > * {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+}
+
+.fundo {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .aplicacao {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--altura-barra-superior) 1fr;
+  }
+
+  .barraSuperior {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    height: var(--altura-barra-superior);
+    padding: 0 var(--espaco-3);
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .botaoMenu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-sm);
+    background: transparent;
+    color: var(--cor-texto);
+    cursor: pointer;
+  }
+
+  .botaoMenu[aria-expanded='true'] {
+    border-color: var(--cor-roxo);
+    color: var(--cor-lilas);
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    color: var(--cor-texto);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .iconeMarca {
+    color: var(--cor-lilas);
+  }
+
+  .fundo {
+    display: block;
+    position: fixed;
+    inset: var(--altura-barra-superior) 0 0 0;
+    z-index: 10;
+    background: rgb(0 0 0 / 55%);
+  }
+
+  .conteudo {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+}

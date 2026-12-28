@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "ms-python.vscode-python-envs",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "hbenl.vscode-test-explorer",
+    "vitest.explorer",
+    "qwtel.sqlite-viewer",
+    "mechatroner.rainbow-csv"
+  ]
+}

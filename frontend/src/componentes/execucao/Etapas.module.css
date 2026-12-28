@@ -1,0 +1,94 @@
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie-elevada);
+}
+
+.marcador {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rotulo {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.status {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.etapa[data-status='concluida'] .marcador {
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.etapa[data-status='em_andamento'] {
+  border-color: var(--cor-roxo);
+  box-shadow: var(--brilho-ativo);
+}
+
+.etapa[data-status='em_andamento'] .marcador {
+  border-color: var(--cor-roxo);
+  color: var(--cor-lilas);
+}
+
+.etapa[data-status='em_andamento'] .status {
+  color: var(--cor-lilas);
+}
+
+.etapa[data-status='interrompida'] {
+  border-color: var(--cor-alerta);
+}
+
+.etapa[data-status='interrompida'] .marcador,
+.etapa[data-status='interrompida'] .status {
+  border-color: var(--cor-alerta);
+  color: var(--cor-alerta);
+}
+
+.etapa[data-status='falhou'] {
+  border-color: var(--cor-erro);
+}
+
+.etapa[data-status='falhou'] .marcador,
+.etapa[data-status='falhou'] .status {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+/* pendente: borda tracejada (sem opacidade, que derrubaria o contraste do texto) */
+.etapa[data-status='pendente'],
+.etapa[data-status='nao_executada'] {
+  border-style: dashed;
+  background: transparent;
+}

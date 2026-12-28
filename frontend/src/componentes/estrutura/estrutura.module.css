@@ -1,0 +1,55 @@
+/* --- cabeçalho de página --- */
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+  padding-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.textosCabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.titulo {
+  font-size: var(--texto-xl);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.descricao {
+  max-width: 60ch;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+/* --- seção --- */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.tituloSecao {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+

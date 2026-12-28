@@ -1,0 +1,185 @@
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgb(11 11 16 / 78%);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgb(54 54 69 / 60%);
+}
+
+/* sem suporte a blur, o fundo fica opaco para o texto não perder contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cabecalho {
+    background: var(--cor-fundo);
+  }
+}
+
+.pular {
+  position: absolute;
+  left: var(--espaco-4);
+  top: var(--espaco-2);
+  z-index: 20;
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--cor-roxo-forte);
+  color: #fff;
+  border-radius: var(--raio-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.pular:focus-visible {
+  transform: none;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'marca navegacao idiomas';
+  align-items: center;
+  gap: var(--espaco-5);
+  max-width: var(--largura-conteudo);
+  min-height: var(--altura-cabecalho);
+  margin: 0 auto;
+  padding: 0 var(--margem-lateral);
+}
+
+.marca {
+  grid-area: marca;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto);
+  font-weight: 650;
+  font-size: var(--texto-lg);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+/* símbolo: três pontos ligados, um fluxo em miniatura */
+.simbolo {
+  position: relative;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  background: linear-gradient(135deg, var(--cor-roxo-forte), #3b1d78);
+  box-shadow: var(--brilho-ativo);
+}
+
+.simbolo::before,
+.simbolo::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--cor-lilas-claro);
+}
+
+.simbolo::before {
+  left: 22%;
+  width: 56%;
+}
+
+.simbolo::after {
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  box-shadow: -5px 0 0 var(--cor-lilas-claro), 5px 0 0 var(--cor-lilas-claro);
+}
+
+.navegacao {
+  grid-area: navegacao;
+  justify-self: center;
+}
+
+.navegacao ul {
+  display: flex;
+  gap: var(--espaco-1);
+  list-style: none;
+}
+
+.navegacao a {
+  display: block;
+  padding: var(--espaco-2) var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+  border-radius: var(--raio-sm);
+  transition: color var(--transicao), background-color var(--transicao);
+}
+
+.navegacao a:hover {
+  color: var(--cor-texto);
+  background: var(--cor-roxo-translucido);
+}
+
+.idiomas {
+  grid-area: idiomas;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+}
+
+.botaoIdioma {
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  cursor: pointer;
+  transition: color var(--transicao), background-color var(--transicao);
+}
+
+.botaoIdioma:hover {
+  color: var(--cor-texto);
+}
+
+.botaoIdioma[aria-pressed='true'] {
+  background: var(--cor-roxo-forte);
+  color: #fff;
+  font-weight: 600;
+}
+
+.botaoIdioma:focus-visible {
+  border-radius: 999px;
+}
+
+@media (forced-colors: active) {
+  .botaoIdioma[aria-pressed='true'] {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* telas médias e celulares: a navegação desce para uma segunda linha com rolagem lateral */
+@media (max-width: 64rem) {
+  .barra {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'marca idiomas'
+      'navegacao navegacao';
+    row-gap: 0;
+    padding-top: var(--espaco-2);
+  }
+
+  .navegacao {
+    justify-self: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* esmaece a borda direita: indica que a lista continua ao rolar para o lado */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+    margin: 0 calc(var(--margem-lateral) * -1);
+    padding: var(--espaco-1) var(--margem-lateral) var(--espaco-2);
+  }
+
+  .navegacao ul {
+    width: max-content;
+  }
+}

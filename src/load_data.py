@@ -1,5 +1,6 @@
 import logging
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
@@ -35,7 +36,8 @@ CREATE INDEX idx_vendas_data    ON vendas (data_venda);
 def carregar_dados(processed_dir=PROCESSED_DIR, db_path=DB_PATH):
     df = pd.read_csv(Path(processed_dir) / "vendas_integradas.csv")
 
-    with sqlite3.connect(db_path) as conn:
+    # closing: fecha a conexão ao sair; o "with conn" sozinho só confirma ou desfaz
+    with closing(sqlite3.connect(db_path)) as conn, conn:
         conn.executescript(SCHEMA)
         df.to_sql("vendas", conn, if_exists="append", index=False)
         total = conn.execute("SELECT COUNT(*) FROM vendas").fetchone()[0]

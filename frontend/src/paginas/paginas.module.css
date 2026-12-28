@@ -1,0 +1,123 @@
+.identificador {
+  padding: 0.1em 0.4em;
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie-elevada);
+  color: var(--cor-lilas);
+  word-break: break-all;
+}
+
+/* --- painel --- */
+.acoesPainel {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.consultadoEm {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.corpoPainel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.carregando {
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  transition: opacity var(--transicao);
+}
+
+.painel[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espaco-4);
+  margin: 0;
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--espaco-4);
+  align-items: start;
+}
+
+.linkAcao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-sm);
+  background: var(--cor-roxo-forte);
+  color: #fff;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.linkAcao:hover {
+  background: var(--cor-roxo);
+  box-shadow: var(--brilho-ativo);
+}
+
+/* --- carga e execução --- */
+.nota {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.seletores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espaco-3);
+}
+
+.linhaUpload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.registro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.registro dt {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.registro dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

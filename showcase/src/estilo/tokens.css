@@ -1,0 +1,75 @@
+/*
+ * Tokens do Showcase. Partem dos tokens do frontend operacional (frontend/src/estilo/tokens.css,
+ * copiados, não importados, para as duas aplicações não dependerem uma da outra) e
+ * acrescentam o roxo profundo dos fundos e a escala tipográfica fluida da landing page.
+ *
+ * Contraste (WCAG 2): conferido por src/estilo/contraste.test.ts sobre --cor-fundo e sobre
+ * --cor-roxo-profundo, a superfície mais clara em que há texto.
+ */
+:root {
+  color-scheme: dark;
+
+  /* superfícies: preto, grafite e roxo profundo */
+  --cor-fundo: #0b0b10;
+  --cor-superficie: #13131b;
+  --cor-superficie-elevada: #1a1a24;
+  --cor-roxo-profundo: #1d1233;
+  --cor-borda: #272733;
+  --cor-borda-forte: #363645;
+
+  /* texto */
+  --cor-texto: #ececf3;
+  --cor-texto-suave: #a6a6bb;
+  --cor-texto-fraco: #8a8aa0;
+
+  /* destaque */
+  --cor-roxo: #8b5cf6;
+  --cor-roxo-forte: #7c3aed;
+  --cor-lilas: #c4b5fd;
+  --cor-lilas-claro: #ddd6fe;
+  --cor-roxo-translucido: rgb(139 92 246 / 14%);
+
+  /* estados (sempre com texto, nunca só a cor) */
+  --cor-sucesso: #4ade80;
+
+  /* brilho neon discreto: foco, item ativo e ação principal */
+  --brilho-foco: 0 0 0 2px var(--cor-fundo), 0 0 0 4px var(--cor-lilas), 0 0 14px rgb(167 139 250 / 45%);
+  --brilho-ativo: 0 0 18px rgb(139 92 246 / 40%);
+
+  /* tipografia: Inter hospedada no próprio Showcase (@fontsource-variable/inter) */
+  --fonte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fonte-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: clamp(1.0625rem, 0.4vw + 1rem, 1.1875rem);
+  --texto-xl: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);
+  --texto-titulo: clamp(1.875rem, 2.6vw + 1rem, 3rem);
+  --texto-hero: clamp(2.375rem, 5vw + 1rem, 4.5rem);
+  --texto-numero: clamp(2rem, 2.4vw + 1.2rem, 3rem);
+
+  /* espaçamento e forma */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+  --espaco-secao: clamp(4.5rem, 9vw, 8rem);
+  --raio: 14px;
+  --raio-sm: 8px;
+
+  /* layout */
+  --largura-conteudo: 72rem;
+  --margem-lateral: clamp(1.25rem, 4vw, 2.5rem);
+  --altura-cabecalho: 4rem;
+
+  --transicao: 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicao: 0ms;
+  }
+}

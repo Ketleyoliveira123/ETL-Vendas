@@ -1,0 +1,110 @@
+.verificacoes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verificacao {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.verificacao:last-child {
+  border-bottom: none;
+}
+
+.ordem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 50%;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.verificacao[data-status='falhou'] .ordem {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+}
+
+.verificacao[data-status='nao_verificado'] .ordem {
+  border-style: dashed;
+}
+
+.nome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+}
+
+.tecnico {
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-1);
+}
+
+.codigo {
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-xs);
+}
+
+/* disponibilidade: três itens lado a lado */
+.disponibilidade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.itemDisponibilidade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie-elevada);
+}
+
+.itemDisponibilidade dt {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.itemDisponibilidade dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.versao {
+  font-family: var(--fonte-mono);
+}
