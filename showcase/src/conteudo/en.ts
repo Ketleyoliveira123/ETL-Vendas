@@ -53,6 +53,11 @@ export const en: Conteudo = {
       backup: 'Backup',
       promocao: 'Promotion',
     },
+    dica: {
+      aproximar: 'Click or tap to zoom in',
+      voltar: 'Click or tap again to zoom out',
+      irPara: 'Click or tap to go to this step',
+    },
   },
   problema: {
     titulo: 'The problem',
@@ -72,6 +77,13 @@ export const en: Conteudo = {
     introducao:
       'No stage writes to the database in use. All the work happens on a copy, and the operational database changes only at the end, all at once.',
     rotuloEtapas: 'Run stages',
+    narrativa: {
+      rotulo: 'Walk through the flow',
+      anterior: 'Previous step',
+      proximo: 'Next step',
+      posicao: 'Step {atual} of {total}',
+      inicio: '{total} steps, from upload to dashboard',
+    },
     fases: {
       upload: {
         titulo: 'Upload',

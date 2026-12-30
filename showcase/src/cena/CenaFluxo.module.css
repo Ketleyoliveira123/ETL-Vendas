@@ -1,0 +1,152 @@
+/* sem moldura: a cena se dissolve no fundo da página (o brilho é só radial, sem retângulo) */
+.cena {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(26rem 22rem at 55% 18%, rgb(124 58 237 / 18%), transparent 70%),
+    radial-gradient(22rem 18rem at 45% 88%, rgb(91 33 182 / 20%), transparent 70%);
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 88%, transparent);
+  animation: surgir 700ms ease both;
+}
+
+/* versão imersiva: cobre a abertura inteira; o brilho acompanha o fluxo, à direita, e a borda
+   de baixo se dissolve na seção seguinte */
+.cena[data-imersiva] {
+  background:
+    radial-gradient(44rem 36rem at 74% 38%, rgb(124 58 237 / 17%), transparent 70%),
+    radial-gradient(34rem 26rem at 78% 92%, rgb(91 33 182 / 16%), transparent 70%),
+    radial-gradient(30rem 30rem at 8% 20%, rgb(76 29 149 / 10%), transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+.canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* rótulos em HTML sobre o canvas, posicionados a cada quadro pela projeção da cena */
+.rotulos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rotulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgb(11 11 16 / 72%);
+  color: var(--cor-texto-suave);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  will-change: transform;
+  /* só aparece depois do primeiro posicionamento (antes ficaria no canto) */
+  opacity: 0;
+}
+
+.rotulo {
+  transition: opacity 300ms ease, background-color 300ms ease, color 300ms ease;
+}
+
+.rotulo[data-estado='foco'] {
+  background: var(--cor-roxo-forte);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rotuloForte {
+  color: var(--cor-lilas-claro);
+  font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  .rotulo {
+    font-size: 0.75rem;
+  }
+}
+
+/* elemento interativo sob o cursor */
+.cena[data-apontando] {
+  cursor: pointer;
+}
+
+/* cartão de informação: aparece ao passar o cursor (ou tocar) num elemento da cena.
+   Fica do lado oposto ao elemento, para não cobri-lo. Decorativo como a cena: o mesmo texto
+   está na seção "Fluxo". */
+.cartao {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid rgb(196 181 253 / 28%);
+  border-radius: var(--raio-sm);
+  background: rgb(15 12 26 / 86%);
+  box-shadow:
+    0 0 0 1px rgb(124 58 237 / 12%),
+    0 8px 28px rgb(0 0 0 / 45%),
+    0 0 22px rgb(139 92 246 / 14%);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  animation: cartaoSurgir 220ms ease both;
+}
+
+.cartao[data-lado='base'] {
+  bottom: 0.75rem;
+}
+
+.cartao[data-lado='topo'] {
+  top: 0.75rem;
+}
+
+@keyframes cartaoSurgir {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.tituloCartao {
+  color: var(--cor-lilas-claro);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.textoCartao {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  /* textos longos não tomam a cena: no máximo 4 linhas */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+.dicaCartao {
+  color: var(--cor-lilas);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 40rem) {
+  .textoCartao {
+    font-size: 0.8125rem;
+  }
+}

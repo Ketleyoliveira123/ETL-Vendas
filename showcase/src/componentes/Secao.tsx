@@ -17,7 +17,7 @@ export function Secao({ id, titulo, introducao, children }: Props) {
 
   return (
     <section id={id} className={estilos.secao} aria-labelledby={idTitulo}>
-      <div className={estilos.cabecalhoSecao}>
+      <div className={estilos.cabecalhoSecao} data-revelar>
         <span className={estilos.numero} aria-hidden="true">
           {numero}
         </span>
@@ -26,7 +26,7 @@ export function Secao({ id, titulo, introducao, children }: Props) {
         </h2>
         {introducao && <p className={estilos.introducao}>{introducao}</p>}
       </div>
-      {children}
+      <div data-revelar>{children}</div>
     </section>
   )
 }

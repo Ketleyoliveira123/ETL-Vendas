@@ -398,3 +398,115 @@ describe('Painel: erros da API e de conexão', () => {
     expect(indicador('Total de vendas')).toBe('30')
   })
 })
+
+describe('Painel: gráficos', () => {
+  const cidades = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ cidade: `Cidade ${String(i + 1).padStart(2, '0')}`, faturamento_total: 1000 - i * 10 }))
+
+  async function abrirCom(sobrescrever: Partial<Record<string, unknown>>) {
+    responder(resposta(painelDeExemplo(sobrescrever)))
+    abrir()
+    await assentar()
+  }
+
+  it('o título de cada gráfico diz quantos itens a API devolveu', async () => {
+    await abrirCom({
+      'faturamento-por-cidade': cidades(3),
+      'produtos-mais-vendidos': [{ nome_produto: 'produto 1', total_vendido: 7 }],
+    })
+    const secaoCidades = screen.getByRole('region', { name: 'Faturamento por cidade' })
+    expect(within(secaoCidades).getByText('3 cidades')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Produtos mais vendidos' })).getByText('1 produto')).toBeInTheDocument()
+  })
+
+  it('singular e plural no título: "1 cidade", "2 produtos"', async () => {
+    await abrirCom({
+      'faturamento-por-cidade': cidades(1),
+      'produtos-mais-vendidos': [
+        { nome_produto: 'produto 1', total_vendido: 7 },
+        { nome_produto: 'produto 2', total_vendido: 3 },
+      ],
+    })
+    expect(within(screen.getByRole('region', { name: 'Faturamento por cidade' })).getByText('1 cidade')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Produtos mais vendidos' })).getByText('2 produtos')).toBeInTheDocument()
+  })
+
+  it('com mais de 8 itens, mostra os 8 primeiros e um botão para ver todos', async () => {
+    await abrirCom({ 'faturamento-por-cidade': cidades(12) })
+    expect(linhas('Faturamento por cidade')).toHaveLength(8)
+    const botao = screen.getByRole('button', { name: 'Mostrar as 12 cidades' })
+    expect(botao).toHaveAttribute('aria-expanded', 'false')
+    expect(botao).toHaveAttribute('aria-controls', screen.getByRole('list', { name: 'Faturamento por cidade' }).id)
+
+    fireEvent.click(botao)
+    expect(linhas('Faturamento por cidade')).toHaveLength(12)
+    expect(linhas('Faturamento por cidade')[11]).toBe('Cidade 12R$ 890,00')
+    const menos = screen.getByRole('button', { name: 'Mostrar só as 8 primeiras' })
+    expect(menos).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(menos)
+    expect(linhas('Faturamento por cidade')).toHaveLength(8)
+  })
+
+  it('com até 8 itens, nenhum botão', async () => {
+    await abrirCom({ 'faturamento-por-cidade': cidades(8) })
+    expect(linhas('Faturamento por cidade')).toHaveLength(8)
+    expect(screen.queryByRole('button', { name: /Mostrar/ })).not.toBeInTheDocument()
+  })
+
+  it('o ranking de produtos também começa pelos 8 primeiros (concordância no masculino)', async () => {
+    await abrirCom({
+      'produtos-mais-vendidos': Array.from({ length: 9 }, (_, i) => ({ nome_produto: `p${i + 1}`, total_vendido: 90 - i })),
+    })
+    expect(linhas('Produtos mais vendidos')).toHaveLength(8)
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar os 9 produtos' }))
+    expect(screen.getByRole('button', { name: 'Mostrar só os 8 primeiros' })).toBeInTheDocument()
+    expect(linhas('Produtos mais vendidos')[8]).toBe('Posição 9ºp982 un.')
+  })
+
+  it('o valor fica na ponta da barra: a posição acompanha a proporção', async () => {
+    await abrirCom({ 'faturamento-por-cidade': [
+      { cidade: 'A', faturamento_total: 400 },
+      { cidade: 'B', faturamento_total: 100 },
+    ] })
+    const lista = screen.getByRole('list', { name: 'Faturamento por cidade' })
+    const areas = within(lista).getAllByTestId('barra').map((b) => b.parentElement!.parentElement as HTMLElement)
+    expect(areas.map((a) => a.style.getPropertyValue('--proporcao'))).toEqual(['1', '0.25'])
+    // o espaço reservado ao valor cabe o maior texto ("R$ 400,00")
+    expect(lista.style.getPropertyValue('--reserva-valor')).toBe('calc(9ch + var(--espaco-2))')
+  })
+
+  it('lista vazia: estado vazio visual, com o texto', async () => {
+    await abrirCom({ 'faturamento-por-cidade': [] })
+    const secao = screen.getByRole('region', { name: 'Faturamento por cidade' })
+    expect(within(secao).getByText('Nenhuma venda registrada no banco operacional.')).toBeInTheDocument()
+    expect(within(secao).queryByText(/^\d+ cidades?$/)).not.toBeInTheDocument()
+    expect(secao.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+})
+
+describe('Painel: apresentação dos estados', () => {
+  it('carregando: esboço do painel sem números, com o aviso para leitor de tela', async () => {
+    responder('pendente')
+    abrir()
+    await assentar()
+    expect(screen.getByText('Carregando painel…')).toHaveAttribute('role', 'status')
+    expect(document.body.textContent).not.toMatch(/\d/)
+  })
+
+  it('sem dados na tela, o aviso ocupa o lugar do painel (em destaque)', async () => {
+    responder(erroApi('operacional_ausente'))
+    abrir()
+    await assentar()
+    expect(screen.getByText('Ainda não há dados').closest('[role]')).toHaveAttribute('data-destaque')
+  })
+
+  it('com dados na tela, o aviso de falha fica compacto, acima deles', async () => {
+    responder(resposta(painelDeExemplo()), promocao('5'))
+    abrir()
+    await assentar()
+    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }))
+    await assentar()
+    expect(screen.getByText('Dados em atualização').closest('[role]')).not.toHaveAttribute('data-destaque')
+    expect(indicador('Total de vendas')).toBe('30')
+  })
+})

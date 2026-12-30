@@ -59,6 +59,21 @@ describe('axe: Painel', () => {
     abrir('/painel')
     expect(await violacoes()).toEqual([])
   })
+
+  it('muitos itens, lista expandida, e um gráfico vazio', async () => {
+    api.responder(
+      PAINEL,
+      resposta(
+        painelDeExemplo({
+          'faturamento-por-cidade': Array.from({ length: 10 }, (_, i) => ({ cidade: `Cidade ${i + 1}`, faturamento_total: 100 - i })),
+          'produtos-mais-vendidos': [],
+        }),
+      ),
+    )
+    abrir('/painel')
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar as 10 cidades' }))
+    expect(await violacoes()).toEqual([])
+  })
 })
 
 describe('axe: Carga', () => {
@@ -112,6 +127,27 @@ describe('axe: Carga', () => {
     abrir(`/carga?upload=${ID_UPLOAD}`)
     fireEvent.click(await screen.findByRole('button', { name: 'Pré-validar' }))
     await screen.findByText('Pré-validação em andamento')
+    expect(await violacoes()).toEqual([])
+  })
+})
+
+describe('axe: diálogos', () => {
+  it('confirmação da execução do ETL', async () => {
+    api.responder(GET_UPLOAD, resposta(uploadPreValidado()))
+    api.responder(GET_EXEC_UPLOAD, erroApi('execucao_nao_encontrada', 404))
+    abrir(`/carga?upload=${ID_UPLOAD}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Executar ETL' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(await violacoes()).toEqual([])
+  })
+
+  it('pedido para sair durante uma operação', async () => {
+    api.responder(GET_UPLOAD, resposta(uploadDeExemplo()))
+    api.responder(`POST /api/uploads/${ID_UPLOAD}/pre-validacao`, 'pendente')
+    abrir(`/carga?upload=${ID_UPLOAD}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Pré-validar' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Painel' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
     expect(await violacoes()).toEqual([])
   })
 })

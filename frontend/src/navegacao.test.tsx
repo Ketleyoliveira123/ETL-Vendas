@@ -178,21 +178,38 @@ describe('menu do celular', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Abrir menu' }))
   })
 
-  it('escolher um módulo na gaveta leva o foco ao conteúdo da nova página', () => {
+  it('escolher um módulo na gaveta leva o foco ao título da nova página', () => {
     abrir('/carga')
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
     const link = screen.getByRole('link', { name: 'Saúde' })
     link.focus()
     fireEvent.click(link)
-    expect(document.activeElement).toBe(document.getElementById('conteudo'))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Saúde' }))
   })
 
-  it('com a gaveta fechada (desktop), escolher um módulo não move o foco', () => {
+  it('com a gaveta fechada (desktop), escolher um módulo leva o foco ao título da nova página', () => {
     abrir('/carga')
     const link = screen.getByRole('link', { name: 'Saúde' })
     link.focus()
     fireEvent.click(link)
-    expect(document.activeElement).toBe(link)
+    const titulo = screen.getByRole('heading', { level: 1, name: 'Saúde' })
+    expect(document.activeElement).toBe(titulo)
+    // focável só por programa: não entra na ordem do Tab
+    expect(titulo).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('abrir a aplicação pela raiz (redireciona para o Painel) não rouba o foco', () => {
+    abrir('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'Painel' })).toBeInTheDocument()
+    expect(document.activeElement).toBe(document.body)
+  })
+
+  it('com a gaveta aberta, o atalho "Pular para o conteúdo" some (o conteúdo está inerte)', () => {
+    abrir('/painel')
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }))
+    expect(screen.queryByRole('link', { name: 'Pular para o conteúdo' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar menu' }))
+    expect(screen.getByRole('link', { name: 'Pular para o conteúdo' })).toBeInTheDocument()
   })
 
   it('existe o atalho "Pular para o conteúdo"', () => {

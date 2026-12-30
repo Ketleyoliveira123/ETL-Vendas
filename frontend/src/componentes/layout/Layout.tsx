@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 
 import { BarraLateral } from './BarraLateral'
 import { IconeFechar, IconeMarca, IconeMenu } from './Icones'
@@ -14,14 +14,25 @@ const ID_CONTEUDO = 'conteudo'
  *
  * Foco na gaveta: aberta, o conteúdo atrás fica `inert` (o Tab não chega ao que o fundo
  * cobre). Ao fechar, o foco não se perde dentro da gaveta escondida: volta ao botão do menu
- * (Esc, fundo, botão) ou vai para o conteúdo (escolha de um módulo).
+ * (Esc, fundo, botão) ou vai para o título da nova página (escolha de um módulo).
+ *
+ * Troca de página: o foco vai para o título (`h1`) da nova página, para o leitor de tela
+ * anunciar onde a pessoa chegou (numa SPA, só o título da aba mudaria). O redirecionamento
+ * da raiz para o Painel, na abertura, não conta como troca.
  */
+function focarTitulo(conteudo: HTMLElement | null) {
+  const titulo = conteudo?.querySelector<HTMLElement>('h1')
+  ;(titulo ?? conteudo)?.focus()
+}
+
 export function Layout() {
   const [aberta, setAberta] = useState(false)
   const botaoMenu = useRef<HTMLButtonElement>(null)
   const conteudo = useRef<HTMLElement>(null)
   // para onde o foco vai depois que a gaveta fechar (aplicado num efeito, já sem `inert`)
   const focoAoFechar = useRef<'menu' | 'conteudo' | null>(null)
+  const { pathname } = useLocation()
+  const caminhoAnterior = useRef(pathname)
 
   const fecharPara = useCallback((destino: 'menu' | 'conteudo') => {
     focoAoFechar.current = destino
@@ -37,8 +48,15 @@ export function Layout() {
     const destino = focoAoFechar.current
     focoAoFechar.current = null
     if (destino === 'menu') botaoMenu.current?.focus()
-    else if (destino === 'conteudo') conteudo.current?.focus()
+    else if (destino === 'conteudo') focarTitulo(conteudo.current)
   }, [aberta])
+
+  useEffect(() => {
+    const anterior = caminhoAnterior.current
+    if (anterior === pathname) return
+    caminhoAnterior.current = pathname
+    if (anterior !== '/') focarTitulo(conteudo.current)
+  }, [pathname])
 
   useEffect(() => {
     if (!aberta) return
@@ -51,9 +69,12 @@ export function Layout() {
 
   return (
     <div className={estilos.aplicacao}>
-      <a href={`#${ID_CONTEUDO}`} className={estilos.pular}>
-        Pular para o conteúdo
-      </a>
+      {/* com a gaveta aberta o conteúdo está inerte: o atalho não levaria a lugar nenhum */}
+      {!aberta && (
+        <a href={`#${ID_CONTEUDO}`} className={estilos.pular}>
+          Pular para o conteúdo
+        </a>
+      )}
 
       <header className={estilos.barraSuperior}>
         <button

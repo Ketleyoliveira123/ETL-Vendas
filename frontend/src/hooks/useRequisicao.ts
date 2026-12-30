@@ -56,6 +56,10 @@ type Resultado<T> = { id: string; chave: string } & (
  *   contagem regressiva; `null` = nenhuma.
  *
  * Resposta de uma busca já substituída ou cancelada é descartada.
+ *
+ * Buscas agendadas (acompanhamento e novas tentativas automáticas) não acontecem com a aba
+ * oculta: na hora marcada, se a aba estiver em segundo plano, a busca espera a pessoa
+ * voltar e acontece assim que a aba fica visível. `recarregar()` busca sempre.
  */
 export function useRequisicao<T>(
   chave: string | null,
@@ -80,8 +84,18 @@ export function useRequisicao<T>(
     if (tentativas.current.chave !== chave) tentativas.current = { chave, feitas: 0 }
     const controle = new AbortController()
     let agendada: ReturnType<typeof setTimeout> | undefined
+    let aoFicarVisivel: (() => void) | undefined
+    const buscarDeNovo = () => setVersao((v) => v + 1)
     const agendar = (ms: number) => {
-      agendada = setTimeout(() => setVersao((v) => v + 1), ms)
+      agendada = setTimeout(() => {
+        if (!document.hidden) return buscarDeNovo()
+        aoFicarVisivel = () => {
+          if (document.hidden) return
+          document.removeEventListener('visibilitychange', aoFicarVisivel!)
+          buscarDeNovo()
+        }
+        document.addEventListener('visibilitychange', aoFicarVisivel)
+      }, ms)
     }
 
     buscarAtual.current(controle.signal).then(
@@ -117,6 +131,7 @@ export function useRequisicao<T>(
     return () => {
       controle.abort()
       clearTimeout(agendada)
+      if (aoFicarVisivel) document.removeEventListener('visibilitychange', aoFicarVisivel)
     }
   }, [id, chave, maxTentativasAuto])
 

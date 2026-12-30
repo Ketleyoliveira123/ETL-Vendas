@@ -42,6 +42,12 @@ const secao = (titulo: string) => screen.getByRole('heading', { level: 2, name: 
 const botao = (nome: string | RegExp) => screen.getByRole('button', { name: nome })
 const campo = (rotulo: RegExp) => screen.getByLabelText(rotulo) as HTMLInputElement
 
+/** "Executar ETL" e a confirmação no diálogo (a execução só começa depois dela). */
+function executarConfirmando() {
+  fireEvent.click(botao('Executar ETL'))
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirmar e executar' }))
+}
+
 function escolher(rotulo: RegExp, f: File) {
   fireEvent.change(campo(rotulo), { target: { files: [f] } })
 }
@@ -365,7 +371,7 @@ describe('Carga: início da execução', () => {
     api.responder(POST_EXECUCAO, inicio)
     api.responder(`GET /api/execucoes/${ID_EXECUCAO}`, 'pendente')
     const roteador = await abrirPreValidado()
-    fireEvent.click(botao('Executar ETL'))
+    executarConfirmando()
     fireEvent.click(botao('Iniciando…'))
     expect(botao('Iniciando…')).toBeDisabled()
     expect(api.quantas(POST_EXECUCAO)).toBe(1)
@@ -380,7 +386,7 @@ describe('Carga: início da execução', () => {
     api.responder(POST_EXECUCAO, erroApi('execucao_existente', 409, { execucao_id: ID_EXECUCAO }))
     await abrirPreValidado()
     api.responder(GET_EXECUCAO_DO_UPLOAD, resposta(execucaoDeExemplo()))
-    fireEvent.click(botao('Executar ETL'))
+    executarConfirmando()
 
     const link = await screen.findByRole('link', { name: 'Acompanhar a execução' })
     expect(link).toHaveAttribute('href', `/execucoes/${ID_EXECUCAO}`)
@@ -391,7 +397,7 @@ describe('Carga: início da execução', () => {
   it('outra operação em andamento (409): alerta, sem navegar', async () => {
     api.responder(POST_EXECUCAO, erroApi('operacao_em_andamento', 409))
     const roteador = await abrirPreValidado()
-    fireEvent.click(botao('Executar ETL'))
+    executarConfirmando()
     expect(await screen.findByText('Outra operação em andamento')).toBeInTheDocument()
     expect(roteador.state.location.pathname).toBe('/carga')
   })
@@ -399,7 +405,7 @@ describe('Carga: início da execução', () => {
   it('arquivos alterados (409): erro e orientação, sem navegar', async () => {
     api.responder(POST_EXECUCAO, erroApi('arquivos_alterados', 409))
     const roteador = await abrirPreValidado()
-    fireEvent.click(botao('Executar ETL'))
+    executarConfirmando()
     const alerta = await screen.findByRole('alert')
     expect(alerta).toHaveTextContent('Arquivos alterados')
     expect(roteador.state.location.pathname).toBe('/carga')
@@ -408,7 +414,7 @@ describe('Carga: início da execução', () => {
   it('sem conexão ao iniciar: erro, sem afirmar que começou', async () => {
     api.responder(POST_EXECUCAO, new TypeError('Failed to fetch'))
     const roteador = await abrirPreValidado()
-    fireEvent.click(botao('Executar ETL'))
+    executarConfirmando()
     expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão com o servidor')
     expect(roteador.state.location.pathname).toBe('/carga')
   })
@@ -460,5 +466,163 @@ describe('Carga: abrir pela URL (recarregar a página)', () => {
     fireEvent.click(botao('Começar outra carga'))
     expect(roteador.state.location.search).toBe('')
     expect(screen.getAllByText('Nenhum arquivo escolhido.')).toHaveLength(3)
+  })
+})
+
+describe('Carga: confirmação antes de executar o ETL', () => {
+  it('"Executar ETL" só abre a confirmação: nada é enviado antes dela', async () => {
+    await abrirPreValidado()
+    fireEvent.click(botao('Executar ETL'))
+    const dialogo = screen.getByRole('dialog', { name: 'Executar o ETL com este upload?' })
+    expect(dialogo).toHaveTextContent('substituir os dados do banco operacional')
+    // o backup é descrito como passo futuro, nunca como já feito
+    expect(dialogo).toHaveTextContent('Antes da promoção (a troca do banco), o sistema prepara um backup do banco atual e o verifica.')
+    expect(dialogo).toHaveTextContent('mecanismos de segurança e recuperação já existentes')
+    expect(dialogo).toHaveTextContent('(27 linhas aprovadas na pré-validação)')
+    expect(api.quantas(POST_EXECUCAO)).toBe(0)
+    // o foco começa na opção segura
+    expect(document.activeElement).toBe(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+  })
+
+  it('"Cancelar" fecha sem executar e devolve o foco ao botão', async () => {
+    await abrirPreValidado()
+    const executar = botao('Executar ETL')
+    executar.focus()
+    fireEvent.click(executar)
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(api.quantas(POST_EXECUCAO)).toBe(0)
+    expect(document.activeElement).toBe(botao('Executar ETL'))
+  })
+
+  it('Esc e clique fora da caixa também cancelam', async () => {
+    await abrirPreValidado()
+    fireEvent.click(botao('Executar ETL'))
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.click(botao('Executar ETL'))
+    fireEvent.click(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(api.quantas(POST_EXECUCAO)).toBe(0)
+  })
+
+  it('clicar dentro da caixa (no texto) não fecha', async () => {
+    await abrirPreValidado()
+    fireEvent.click(botao('Executar ETL'))
+    fireEvent.click(screen.getByText(/substituir os dados do banco operacional/))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+})
+
+describe('Carga: sair da página durante uma operação', () => {
+  const linkPainel = () => screen.getByRole('link', { name: 'Painel' })
+
+  it('sem operação em andamento, navega sem perguntar', () => {
+    const roteador = abrir()
+    fireEvent.click(linkPainel())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(roteador.state.location.pathname).toBe('/painel')
+  })
+
+  it('durante o envio, pede confirmação; "Continuar nesta página" fica', async () => {
+    api.responder(POST_UPLOAD, 'pendente')
+    const roteador = abrir()
+    escolherOsTres()
+    fireEvent.click(botao('Enviar arquivos'))
+    fireEvent.click(linkPainel())
+    const dialogo = await screen.findByRole('dialog', { name: 'Sair durante uma operação?' })
+    expect(dialogo).toHaveTextContent('O envio dos arquivos ainda está em andamento.')
+    expect(roteador.state.location.pathname).toBe('/carga')
+
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Continuar nesta página' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(roteador.state.location.pathname).toBe('/carga')
+    expect(botao('Enviando…')).toBeDisabled()
+  })
+
+  it('"Sair mesmo assim" sai e cancela a requisição', async () => {
+    api.responder(POST_UPLOAD, 'pendente')
+    const roteador = abrir()
+    escolherOsTres()
+    fireEvent.click(botao('Enviar arquivos'))
+    fireEvent.click(linkPainel())
+    const dialogo = await screen.findByRole('dialog')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Sair mesmo assim' }))
+    await waitFor(() => expect(roteador.state.location.pathname).toBe('/painel'))
+    expect(api.chamadas[0]!.sinal?.aborted).toBe(true)
+  })
+
+  it('durante a pré-validação, o pedido nomeia a pré-validação', async () => {
+    api.responder(GET_UPLOAD, resposta(uploadDeExemplo()))
+    api.responder(POST_PRE, 'pendente')
+    abrir(`/carga?upload=${ID_UPLOAD}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Pré-validar' }))
+    fireEvent.click(linkPainel())
+    expect(await screen.findByRole('dialog')).toHaveTextContent('A pré-validação ainda está em andamento.')
+  })
+
+  it('se a operação termina com o pedido aberto, o pedido some e a tela mostra o resultado', async () => {
+    const envio = adiar()
+    api.responder(POST_UPLOAD, envio)
+    api.responder(GET_UPLOAD, resposta(uploadDeExemplo()))
+    const roteador = abrir()
+    escolherOsTres()
+    fireEvent.click(botao('Enviar arquivos'))
+    fireEvent.click(linkPainel())
+    await screen.findByRole('dialog')
+    await act(async () => envio.entregar(resposta(uploadDeExemplo(), 201)))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(roteador.state.location.pathname).toBe('/carga')
+    expect(roteador.state.location.search).toBe(`?upload=${ID_UPLOAD}`)
+
+    // o pedido antigo não volta sozinho quando a próxima operação começa
+    api.responder(POST_PRE, 'pendente')
+    fireEvent.click(await screen.findByRole('button', { name: 'Pré-validar' }))
+    expect(botao('Pré-validando…')).toBeDisabled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('pedido aberto quando a pré-validação termina: some, e não volta na operação seguinte', async () => {
+    const pre = adiar()
+    api.responder(GET_UPLOAD, resposta(uploadDeExemplo()), resposta(uploadPreValidado()))
+    api.responder(GET_EXECUCAO_DO_UPLOAD, erroApi('execucao_nao_encontrada', 404))
+    api.responder(POST_PRE, pre)
+    api.responder(POST_EXECUCAO, 'pendente')
+    const roteador = abrir(`/carga?upload=${ID_UPLOAD}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Pré-validar' }))
+    fireEvent.click(linkPainel())
+    await screen.findByRole('dialog', { name: 'Sair durante uma operação?' })
+
+    await act(async () => pre.entregar(resposta({ rejeicoes_por_motivo: {}, avisos: [] })))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    executarConfirmando()
+    expect(await screen.findByRole('button', { name: 'Iniciando…' })).toBeDisabled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(roteador.state.location.pathname).toBe('/carga')
+  })
+
+  it('fechar ou recarregar a aba: aviso do navegador só durante a operação', () => {
+    api.responder(POST_UPLOAD, 'pendente')
+    abrir()
+    const sair = () => {
+      const evento = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(evento)
+      return evento.defaultPrevented
+    }
+    expect(sair()).toBe(false)
+    escolherOsTres()
+    fireEvent.click(botao('Enviar arquivos'))
+    expect(sair()).toBe(true)
+  })
+
+  it('a tabela do upload usa os mesmos nomes dos campos de arquivo', async () => {
+    api.responder(GET_UPLOAD, resposta(uploadDeExemplo()))
+    abrir(`/carga?upload=${ID_UPLOAD}`)
+    const tabela = await screen.findByRole('table', { name: 'Arquivos do upload' })
+    expect(within(tabela).getAllByRole('row').slice(1).map((linha) => linha.firstChild?.textContent)).toEqual([
+      'Vendas',
+      'Clientes',
+      'Produtos',
+    ])
   })
 })

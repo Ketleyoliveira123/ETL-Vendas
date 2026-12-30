@@ -289,3 +289,37 @@ describe('Execução → Painel', () => {
     expect(screen.queryByRole('link', { name: 'Ver o painel atualizado' })).not.toBeInTheDocument()
   })
 })
+
+describe('Execução que falhou: próximo passo', () => {
+  const enviarDeNovo = () => screen.queryByRole('link', { name: 'Enviar novos arquivos' })
+
+  it.each([
+    ['falha_dados', 'dados', undefined],
+    ['falha_tecnica', 'tecnico', undefined],
+    ['falha_tecnica_banco_restaurado', 'tecnico', true],
+  ] as const)('%s: o aviso oferece enviar novos arquivos', async (codigo_erro, tipo_erro, banco_restaurado) => {
+    api.responder(GET, ex({ estado: 'falhou', etapa: 'integracao', codigo_erro, tipo_erro, banco_restaurado }))
+    const roteador = await abrir()
+    const link = enviarDeNovo()
+    expect(link).toHaveAttribute('href', '/carga')
+    expect(screen.getByRole('alert')).toContainElement(link)
+    fireEvent.click(link!)
+    expect(roteador.state.location.pathname).toBe('/carga')
+  })
+
+  it('verificação manual necessária: não sugere uma nova carga', async () => {
+    api.responder(
+      GET,
+      ex({ estado: 'falhou', etapa: 'promocao', tipo_erro: 'tecnico', banco_restaurado: false, codigo_erro: 'falha_tecnica_intervencao_manual' }),
+    )
+    await abrir()
+    expect(screen.getByRole('alert')).toHaveTextContent('verificação manual necessária')
+    expect(enviarDeNovo()).not.toBeInTheDocument()
+  })
+
+  it('em andamento: sem o convite para enviar de novo', async () => {
+    api.responder(GET, ex())
+    await abrir()
+    expect(enviarDeNovo()).not.toBeInTheDocument()
+  })
+})

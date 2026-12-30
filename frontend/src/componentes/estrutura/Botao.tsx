@@ -1,8 +1,9 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 
 import estilos from './Botao.module.css'
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** Os atributos de um `<button>` (inclusive `ref`, que o React 19 repassa como prop). */
+interface Props extends ComponentProps<'button'> {
   variante?: 'principal' | 'secundario'
 }
 

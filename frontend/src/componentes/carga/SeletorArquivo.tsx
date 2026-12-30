@@ -1,10 +1,9 @@
 import { useId } from 'react'
 
 import type { TipoArquivo } from '../../api/tipos'
+import { ROTULO_ARQUIVO } from '../../paginas/carga/arquivos'
 import { formatarTamanho } from '../../util/formatacao'
 import estilos from './carga.module.css'
-
-const ROTULO: Record<TipoArquivo, string> = { vendas: 'Vendas', clientes: 'Clientes', produtos: 'Produtos' }
 
 interface Props {
   tipo: TipoArquivo
@@ -21,7 +20,7 @@ export function SeletorArquivo({ tipo, arquivo, problema, desabilitado, aoEscolh
   return (
     <div className={estilos.seletor} data-problema={problema ? 'true' : undefined}>
       <label htmlFor={id} className={estilos.rotuloSeletor}>
-        {ROTULO[tipo]} <span className={estilos.nomeTecnico}>({tipo}.csv)</span>
+        {ROTULO_ARQUIVO[tipo]} <span className={estilos.nomeTecnico}>({tipo}.csv)</span>
       </label>
       <input
         id={id}

@@ -95,6 +95,12 @@ code {
   border: 0;
 }
 
+/* camadas da cena que vão de uma borda à outra da janela (100vw inclui a barra de rolagem):
+   o excesso é recortado aqui. "clip" não cria área de rolagem, então o sticky continua valendo */
+main {
+  overflow-x: clip;
+}
+
 /* o <main> recebe foco pelo link "pular para o conteúdo", mas não é interativo */
 main:focus,
 main:focus-visible {
@@ -106,5 +112,27 @@ main:focus-visible {
 @media (max-width: 64rem) {
   html {
     scroll-padding-top: 7.5rem;
+  }
+}
+
+/* seções reveladas ao rolar (rolagem/useRevelarAoRolar.ts); sem animação com movimento reduzido */
+@media (prefers-reduced-motion: no-preference) {
+  [data-revelar] {
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-revelar]:not([data-visivel]) {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* impressão: tudo visível */
+@media print {
+  [data-revelar] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

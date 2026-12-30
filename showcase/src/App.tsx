@@ -1,5 +1,6 @@
 import { Cabecalho } from './componentes/Cabecalho.tsx'
 import { Rodape } from './componentes/Rodape.tsx'
+import { useRevelarAoRolar } from './rolagem/useRevelarAoRolar.ts'
 import { Abertura } from './secoes/Abertura.tsx'
 import { Autora } from './secoes/Autora.tsx'
 import { Fluxo } from './secoes/Fluxo.tsx'
@@ -10,6 +11,8 @@ import { Resultados } from './secoes/Resultados.tsx'
 import { Tecnologias } from './secoes/Tecnologias.tsx'
 
 export function App() {
+  useRevelarAoRolar()
+
   return (
     <>
       <Cabecalho />

@@ -79,3 +79,36 @@
   gap: var(--espaco-2);
   margin-top: var(--espaco-2);
 }
+
+/* em destaque: ocupa o lugar do conteúdo, centralizado, com moldura tracejada de "espaço vazio" */
+.aviso[data-destaque] {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-6) var(--espaco-5);
+  border: 1px dashed var(--cor-borda-forte);
+  text-align: center;
+}
+
+.aviso[data-destaque][data-tom] {
+  border-left-color: var(--cor-borda-forte);
+}
+
+.aviso[data-destaque] .icone {
+  width: 3rem;
+  height: 3rem;
+  font-size: var(--texto-lg);
+}
+
+.aviso[data-destaque] .corpo {
+  align-items: center;
+  max-width: 48ch;
+}
+
+.aviso[data-destaque] .titulo {
+  font-size: var(--texto-lg);
+}
+
+.aviso[data-destaque] .acoes {
+  justify-content: center;
+}

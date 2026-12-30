@@ -1,0 +1,32 @@
+/* mesma caixa para a cena e para o diagrama: trocar um pelo outro não move a página */
+.area {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  /* em telas médias a largura toda deixaria a cena alta demais */
+  max-height: 82svh;
+}
+
+/* versão imersiva: esta área é só o palco (a cena está na camada da abertura); ocupa a altura
+   da abertura e deixa o cursor passar para o canvas, que está atrás */
+.area[data-camada] {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 30rem;
+  max-height: none;
+  pointer-events: none;
+}
+
+/* o diagrama estático (fallback) no palco alto da versão imersiva: altura natural, centrado
+   e sem moldura, como a cena; o respiro mantém distância do cabeçalho e da seção seguinte */
+.area[data-camada] {
+  display: grid;
+  align-content: center;
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+.area[data-camada] > [data-testid='fluxo-estatico'] {
+  height: auto;
+  border-color: transparent;
+  background: radial-gradient(22rem 18rem at 50% 45%, rgb(124 58 237 / 16%), transparent 70%);
+}

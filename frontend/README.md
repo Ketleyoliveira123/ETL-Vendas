@@ -46,10 +46,35 @@ conferido com o mesmo axe-core num navegador real.
 
 | Rota | Tela | API |
 |---|---|---|
-| `/painel` | Indicadores e gráficos das quatro consultas | `GET /api/consultas/painel` |
-| `/carga` | Envio, pré-validação e início da execução; o upload fica na URL (`?upload=`) | `/api/uploads` e sub-rotas |
+| `/painel` | Cartões de indicadores e gráficos de barras das quatro consultas | `GET /api/consultas/painel` |
+| `/carga` | Envio, pré-validação e início da execução (com confirmação); o upload fica na URL (`?upload=`) | `/api/uploads` e sub-rotas |
 | `/execucoes/:id` | As seis etapas, contagens e falhas; atualiza a cada 2 s enquanto processa | `GET /api/execucoes/{id}` |
 | `/saude` | Seis verificações, versão e prontidão; atualiza a cada 10 s | `GET /api/saude` e `GET /api/ping` |
+
+### Comportamentos comuns
+
+- **Painel:** dois cartões com os números em destaque e dois gráficos de barras horizontais
+  (uma série, uma cor, todas as barras a partir da mesma base, o valor na ponta da barra).
+  - Os gráficos mostram os 8 primeiros itens e um botão para ver todos: a API devolve a lista
+    inteira, sem limite.
+  - Gráfico sem itens: estado vazio com ícone.
+  - Sem dados para mostrar (banco ausente, promoção, erro): o aviso ocupa o lugar do painel.
+    Com dados já na tela, ele fica compacto, acima dos dados.
+  - Carregando: um esboço do painel, sem números.
+  - Nenhum indicador novo: só os valores das quatro consultas.
+- **Executar o ETL** pede confirmação num `<dialog>` nativo:
+  - diz que o banco operacional pode ser substituído;
+  - diz que o backup é preparado e verificado antes da promoção;
+  - diz que falhas seguem os mecanismos de recuperação existentes;
+  - o foco começa em "Cancelar".
+- **Sair da Carga durante uma ação** (envio, pré-validação, início da execução):
+  - pela navegação interna, um diálogo pergunta se deve sair;
+  - ao fechar ou recarregar a aba, aparece o aviso do navegador;
+  - sem ação em andamento, nada é perguntado.
+- **Troca de página:** o foco vai para o título (`h1`) da nova página, para o leitor de tela
+  anunciar onde a pessoa chegou.
+- **Aba em segundo plano:** as consultas agendadas (Execução, Saúde, novas tentativas do
+  Retry-After) esperam a aba voltar e acontecem assim que ela fica visível.
 
 ## Organização
 
@@ -59,7 +84,8 @@ src/
   hooks/        useRequisicao (estados, cancelamento, nova tentativa e acompanhamento)
                 useOperacao (uma ação de escrita por vez, contra clique duplo)
   componentes/  layout/ (Layout com a gaveta do celular, BarraLateral, ícones)
-                estrutura/ (CabecalhoPagina, Secao, Aviso, Selo, Botao, Contagens, ContagemRegressiva)
+                estrutura/ (CabecalhoPagina, Secao, Aviso, Selo, Botao, Contagens, ContagemRegressiva,
+                DialogoConfirmacao)
                 painel/, carga/, execucao/ e saude/ (componentes de cada tela)
   paginas/      Painel, Carga, Execucao, Saude, NaoEncontrada, ErroRota
                 painel/, carga/, execucao/ e saude/ (leitura das respostas e regras de cada tela)

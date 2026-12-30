@@ -10,7 +10,11 @@
 .acoesPainel {
   display: flex;
   align-items: center;
-  gap: var(--espaco-3);
+}
+
+/* a região de status existe desde o início (para ser anunciada), mas vazia não ocupa espaço */
+.consultadoEm:not(:empty) {
+  margin-right: var(--espaco-3);
 }
 
 .consultadoEm {

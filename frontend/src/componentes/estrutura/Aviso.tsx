@@ -9,6 +9,11 @@ interface Props {
   titulo: string
   children?: ReactNode
   acoes?: ReactNode
+  /**
+   * Aviso que ocupa o lugar do conteúdo (ex.: o Painel sem dados para mostrar): maior,
+   * centralizado e com o ícone em destaque. Mesmo papel e mesmo texto do aviso comum.
+   */
+  destaque?: boolean
 }
 
 const ICONE = { info: 'i', sucesso: '✓', alerta: '!', erro: '×' } as const
@@ -18,9 +23,14 @@ const ROTULO = { info: 'Informação', sucesso: 'Sucesso', alerta: 'Atenção', 
  * Aviso dentro do fluxo da página (nunca sobreposto ao conteúdo). O tom não depende só
  * da cor: há ícone e rótulo textual. Erros usam `role="alert"`; os demais, `role="status"`.
  */
-export function Aviso({ tom, titulo, children, acoes }: Props) {
+export function Aviso({ tom, titulo, children, acoes, destaque = false }: Props) {
   return (
-    <div className={estilos.aviso} data-tom={tom} role={tom === 'erro' ? 'alert' : 'status'}>
+    <div
+      className={estilos.aviso}
+      data-tom={tom}
+      data-destaque={destaque || undefined}
+      role={tom === 'erro' ? 'alert' : 'status'}
+    >
       <span className={estilos.icone} aria-hidden="true">
         {ICONE[tom]}
       </span>

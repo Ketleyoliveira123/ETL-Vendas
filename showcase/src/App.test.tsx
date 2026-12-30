@@ -57,24 +57,37 @@ describe('estrutura da página', () => {
     expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1')
   })
 
-  it('o fluxo lista as quatro fases e as seis etapas reais da execução, em ordem', () => {
+  it('o fluxo percorre, em ordem, as fases e as seis etapas reais da execução', () => {
     renderizarPagina()
-    const etapas = screen.getByRole('list', { name: pt.fluxo.rotuloEtapas })
-    const nomes = within(etapas).getAllByRole('heading', { level: 4 }).map((h) => h.querySelector('code')?.textContent)
-    expect(nomes).toEqual(['limpeza', 'integracao', 'carga', 'validacao_staging', 'backup', 'promocao'])
-    expect(screen.getAllByRole('heading', { level: 3 }).slice(0, 4).map((h) => h.textContent)).toEqual([
+    const secao = screen.getByRole('region', { name: pt.fluxo.titulo })
+    const passos = within(secao).getAllByRole('heading', { level: 3 })
+    // o título é o primeiro nó do h3 (nas etapas, vem seguido do código)
+    expect(passos.map((h) => h.firstChild?.textContent)).toEqual([
       'Upload',
       'Pré-validação',
       'Execução',
+      'Limpeza',
+      'Integração',
+      'Carga',
+      'Validação do staging',
+      'Backup',
+      'Promoção',
       'Painel',
     ])
+    const codigos = passos.map((h) => h.querySelector('code')?.textContent).filter(Boolean)
+    expect(codigos).toEqual(['limpeza', 'integracao', 'carga', 'validacao_staging', 'backup', 'promocao'])
   })
 
-  it('o diagrama da abertura é decorativo: oculto do leitor de tela e sem nada focável', () => {
+  it('as áreas visuais (abertura e narrativa) são decorativas: ocultas do leitor de tela e sem nada focável', () => {
     renderizarPagina()
-    const diagrama = screen.getByTestId('fluxo-estatico')
-    expect(diagrama).toHaveAttribute('aria-hidden', 'true')
-    expect(diagrama.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0)
+    const areas = screen.getAllByTestId('area-fluxo')
+    expect(areas).toHaveLength(2)
+    for (const area of areas) {
+      expect(area).toHaveAttribute('aria-hidden', 'true')
+      expect(area.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0)
+    }
+    // sem WebGL (jsdom), as duas mostram o diagrama
+    expect(screen.getAllByTestId('fluxo-estatico')).toHaveLength(2)
   })
 })
 

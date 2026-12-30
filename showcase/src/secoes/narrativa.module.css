@@ -1,0 +1,301 @@
+/* ---------- narrativa por rolagem (seção "Fluxo") ----------
+   Um palco fixo (sticky) com a cena e o explorador; os passos rolam por cima (telas largas,
+   à esquerda) ou por baixo dele (telas estreitas). */
+
+.narrativa {
+  --topo-palco: var(--altura-cabecalho-real, var(--altura-cabecalho));
+  --altura-palco: calc(100svh - var(--topo-palco));
+
+  position: relative;
+  margin-top: var(--espaco-6);
+}
+
+.palco {
+  position: sticky;
+  top: var(--topo-palco);
+  z-index: 0;
+  height: var(--altura-palco);
+}
+
+/* camada imersiva: o canvas vai de uma borda à outra da janela (o <main> recorta o excesso
+   da barra de rolagem) */
+.camada {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+}
+
+/* mesmas colunas da abertura: texto à esquerda, cena à direita */
+.gradePalco {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  column-gap: clamp(2.5rem, 6vw, 5rem);
+  height: 100%;
+  /* só o explorador recebe o cursor; o resto deixa passar para o canvas, atrás */
+  pointer-events: none;
+}
+
+.colunaCena {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  min-height: 0;
+}
+
+/* a área da cena ocupa a coluna toda (sem a proporção fixa da abertura) */
+.colunaCena > [data-testid='area-fluxo'] {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding-block: var(--espaco-6) 0;
+}
+
+.explorador {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  display: grid;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-3) var(--espaco-5);
+  padding: var(--espaco-4);
+  /* a cena pode passar por trás do explorador (elementos altos enquadrados): fundo translúcido */
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: rgb(11 11 16 / 72%);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.gradePalco {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.posicao {
+  display: grid;
+  gap: 2px;
+  min-height: 2.75rem;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.contador {
+  color: var(--cor-lilas);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tituloAtual {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 2.75rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 999px;
+  background: rgb(19 19 27 / 80%);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--transicao),
+    background-color var(--transicao);
+}
+
+.botao:hover:not([aria-disabled]) {
+  border-color: var(--cor-roxo);
+  background: var(--cor-roxo-translucido);
+}
+
+.botao:focus-visible {
+  outline: none;
+  box-shadow: var(--brilho-foco);
+}
+
+.botao[aria-disabled] {
+  color: var(--cor-texto-fraco);
+  cursor: default;
+}
+
+/* ---------- passos ---------- */
+
+.passos {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  column-gap: clamp(2.5rem, 6vw, 5rem);
+  /* sobe por cima do palco: os passos rolam enquanto a cena fica */
+  margin: calc(-1 * var(--altura-palco)) 0 0;
+  padding: 48svh 0 34svh;
+  list-style: none;
+  pointer-events: none;
+}
+
+.passo {
+  position: relative;
+  grid-column: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  max-width: 34rem;
+  min-height: 62svh;
+  padding-left: var(--espaco-5);
+  border-left: 2px solid var(--cor-borda);
+  pointer-events: auto;
+  transition: border-color 400ms ease;
+}
+
+/* passo ativo: traço lilás com brilho e título pleno (não só a cor do texto muda) */
+.passo[data-ativo] {
+  border-left-color: var(--cor-lilas);
+}
+
+/* o brilho fica só no traço (uma sombra no passo inteiro vazaria pelas bordas dele) */
+.passo[data-ativo]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 2px;
+  box-shadow: 0 0 12px 1px rgb(167 139 250 / 55%);
+}
+
+.sobretitulo {
+  display: flex;
+  gap: var(--espaco-3);
+  margin: 0;
+  color: var(--cor-texto-fraco);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.numeroPasso {
+  color: var(--cor-lilas);
+  font-variant-numeric: tabular-nums;
+}
+
+.tituloPasso {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color 400ms ease;
+}
+
+.passo[data-ativo] .tituloPasso {
+  color: var(--cor-texto);
+}
+
+.tituloPasso code {
+  color: var(--cor-lilas);
+  font-family: var(--fonte-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.textoPasso {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passo,
+  .tituloPasso {
+    transition: none;
+  }
+}
+
+/* ---------- telas estreitas: cena fixa no alto, passos passando por baixo dela ---------- */
+
+@media (max-width: 60rem) {
+  .palco {
+    z-index: 2;
+    height: auto;
+    /* opaco: os passos passam por baixo do palco */
+    background: var(--cor-fundo);
+    box-shadow: 0 18px 24px -12px var(--cor-fundo);
+  }
+
+  .gradePalco {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+
+  .colunaCena,
+  .explorador {
+    grid-column: 1;
+  }
+
+  .colunaCena {
+    height: 46svh;
+    margin-inline: calc(-1 * var(--margem-lateral));
+    pointer-events: auto;
+  }
+
+  .colunaCena > [data-testid='area-fluxo'] {
+    padding-block: 0;
+  }
+
+  .explorador {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-block: 0;
+    padding: var(--espaco-2) 0 var(--espaco-3);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  .posicao {
+    min-height: 0;
+  }
+
+  .botao {
+    padding: 0 var(--espaco-3);
+  }
+
+  /* no celular os botões mostram só a seta; o nome continua para o leitor de tela */
+  .rotuloBotao {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .passos {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+    padding: var(--espaco-6) 0 40svh;
+    pointer-events: auto;
+  }
+
+  .passo {
+    min-height: 42svh;
+  }
+}

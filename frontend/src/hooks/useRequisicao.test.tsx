@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ErroApi } from '../api/client'
 import { useRequisicao } from './useRequisicao'
@@ -411,5 +411,86 @@ describe('useRequisicao: erroAnterior e tentativaEm', () => {
     act(() => result.current.recarregar())
     expect(result.current.estado).toEqual({ fase: 'carregando' })
     expect(result.current.erroAnterior).toBeNull()
+  })
+})
+
+describe('useRequisicao: aba oculta', () => {
+  let oculta = false
+  const definirOculta = (valor: boolean) => {
+    oculta = valor
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  beforeEach(() => {
+    oculta = false
+    vi.spyOn(document, 'hidden', 'get').mockImplementation(() => oculta)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('o acompanhamento não consulta com a aba oculta; consulta assim que ela volta', async () => {
+    vi.useFakeTimers()
+    const buscar = vi.fn(async () => 'ok')
+    renderHook(() => useRequisicao('a', buscar, { proximaBuscaEmMs: () => 2_000 }))
+    await assentar()
+    expect(buscar).toHaveBeenCalledTimes(1)
+
+    act(() => definirOculta(true))
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(buscar).toHaveBeenCalledTimes(1)
+
+    await act(async () => definirOculta(false))
+    expect(buscar).toHaveBeenCalledTimes(2)
+    // e o ritmo normal volta
+    await act(() => vi.advanceTimersByTimeAsync(2_000))
+    expect(buscar).toHaveBeenCalledTimes(3)
+  })
+
+  it('a nova tentativa do Retry-After também espera a aba voltar', async () => {
+    vi.useFakeTimers()
+    let n = 0
+    const buscar = vi.fn(async () => {
+      n += 1
+      if (n === 1) throw ocupado(5)
+      return 'ok'
+    })
+    const { result } = renderHook(() => useRequisicao('a', buscar, { maxTentativasAuto: 3 }))
+    await assentar()
+    act(() => definirOculta(true))
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    expect(buscar).toHaveBeenCalledTimes(1)
+    await act(async () => definirOculta(false))
+    expect(buscar).toHaveBeenCalledTimes(2)
+    await assentar()
+    expect(result.current.estado).toMatchObject({ fase: 'sucesso', dados: 'ok' })
+  })
+
+  it('voltar à aba antes da hora marcada não antecipa a consulta', async () => {
+    vi.useFakeTimers()
+    const buscar = vi.fn(async () => 'ok')
+    renderHook(() => useRequisicao('a', buscar, { proximaBuscaEmMs: () => 10_000 }))
+    await assentar()
+    act(() => definirOculta(true))
+    await act(() => vi.advanceTimersByTimeAsync(3_000))
+    await act(async () => definirOculta(false))
+    expect(buscar).toHaveBeenCalledTimes(1)
+    await act(() => vi.advanceTimersByTimeAsync(7_000))
+    expect(buscar).toHaveBeenCalledTimes(2)
+  })
+
+  it('desmontar com a consulta à espera da aba remove a escuta', async () => {
+    vi.useFakeTimers()
+    const remover = vi.spyOn(document, 'removeEventListener')
+    const buscar = vi.fn(async () => 'ok')
+    const { unmount } = renderHook(() => useRequisicao('a', buscar, { proximaBuscaEmMs: () => 1_000 }))
+    await assentar()
+    act(() => definirOculta(true))
+    await act(() => vi.advanceTimersByTimeAsync(1_000))
+    unmount()
+    expect(remover).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+    await act(async () => definirOculta(false))
+    expect(buscar).toHaveBeenCalledTimes(1)
   })
 })

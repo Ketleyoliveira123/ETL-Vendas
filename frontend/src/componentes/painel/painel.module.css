@@ -1,8 +1,14 @@
+/*
+ * Painel: cartões de indicadores e gráficos de barras horizontais.
+ * Uma série por gráfico, uma cor (--cor-roxo, 3:1 ou mais sobre a superfície); o texto
+ * usa sempre as cores de texto, nunca a cor da barra.
+ */
+
 /* --- indicadores --- */
 .indicador {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-2);
+  gap: var(--espaco-3);
   padding: var(--espaco-5);
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
@@ -10,81 +16,156 @@
 }
 
 .tituloIndicador {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
   color: var(--cor-texto-suave);
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
+.iconeIndicador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--raio-sm);
+  background: var(--cor-roxo-translucido);
+  color: var(--cor-lilas);
+}
+
+.iconeIndicador svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* número grande: algarismos proporcionais (tabulares só onde os números se alinham em coluna) */
 .valorIndicador {
   margin: 0;
   color: var(--cor-texto);
-  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
   font-weight: 650;
-  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  text-shadow: 0 0 18px rgb(139 92 246 / 35%);
   overflow-wrap: anywhere;
 }
 
-/* --- barras horizontais --- */
-.barras {
+/* --- gráfico de barras --- */
+.grafico {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-3);
+  container-type: inline-size;
+}
+
+/*
+ * As linhas compartilham as colunas (subgrid): a coluna dos nomes tem a largura do maior
+ * nome (até 40% do cartão), e todas as barras começam na mesma base.
+ */
+.barras {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  column-gap: var(--espaco-3);
+  row-gap: var(--espaco-1);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.linhaBarra {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-1);
+.barras[data-ranking] {
+  grid-template-columns: auto fit-content(40%) minmax(0, 1fr);
 }
 
-.textosBarra {
-  display: flex;
-  align-items: baseline;
-  gap: var(--espaco-2);
+/* linha: [posição] rótulo | barra com o valor na ponta */
+.linhaBarra {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: var(--espaco-1) var(--espaco-2);
+  margin-inline: calc(-1 * var(--espaco-2));
+  border-radius: var(--raio-sm);
   font-size: var(--texto-sm);
 }
 
+.linhaBarra:hover {
+  background: var(--cor-superficie-elevada);
+}
+
 .posicao {
-  min-width: 3.5ch;
-  color: var(--cor-lilas);
+  color: var(--cor-texto-suave);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .rotuloBarra {
-  flex: 1;
   min-width: 0;
   color: var(--cor-texto);
   overflow-wrap: anywhere;
 }
 
-.valorBarra {
-  color: var(--cor-texto-suave);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+/* a barra ocupa a área menos o espaço do maior valor; o valor fica logo depois da ponta */
+.areaBarra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 1.25rem;
 }
 
 .trilho {
-  height: 0.5rem;
-  border-radius: 999px;
-  background: var(--cor-superficie-elevada);
-  overflow: hidden;
+  display: block;
+  width: calc(100% - var(--reserva-valor, 8ch));
+  height: 0.875rem;
 }
 
 .preenchimento {
+  display: block;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--cor-roxo-forte), var(--cor-lilas));
-  box-shadow: 0 0 10px rgb(139 92 246 / 45%);
-  transition: width 300ms ease;
+  /* base reta, ponta arredondada */
+  border-radius: 0 4px 4px 0;
+  background: var(--cor-roxo);
+  transition:
+    width 300ms ease,
+    background-color var(--transicao);
+}
+
+.linhaBarra:hover .preenchimento {
+  background: #a78bfa;
+}
+
+.valorBarra {
+  position: absolute;
+  left: calc((100% - var(--reserva-valor, 8ch)) * var(--proporcao, 0) + var(--espaco-2));
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* cartão estreito (celular, coluna única): o rótulo sobe e a barra fica embaixo dele */
+@container (max-width: 26rem) {
+  .barras,
+  .barras[data-ranking] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .linhaBarra {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--espaco-2);
+    row-gap: var(--espaco-1);
+    padding-block: var(--espaco-2);
+  }
+
+  .rotuloBarra:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .areaBarra {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -93,7 +174,97 @@
   }
 }
 
+/* alto contraste: a barra vira texto do sistema, para não sumir */
+@media (forced-colors: active) {
+  .preenchimento {
+    background: CanvasText;
+  }
+}
+
+.botaoTodos {
+  align-self: flex-start;
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: var(--cor-lilas);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botaoTodos:hover {
+  background: var(--cor-roxo-translucido);
+}
+
+.botaoTodos:focus-visible {
+  outline: none;
+  box-shadow: var(--brilho-foco);
+}
+
+/* --- gráfico sem itens --- */
 .vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: 9rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-sm);
   color: var(--cor-texto-suave);
   font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.iconeVazio {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--cor-texto-fraco);
+}
+
+/* --- carregamento: o esboço do painel, sem números --- */
+.esboco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.esbocoCartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+}
+
+.esbocoLinha {
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--cor-superficie-elevada);
+}
+
+.esbocoNumero {
+  height: 2.5rem;
+  width: 55%;
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie-elevada);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .esbocoLinha,
+  .esbocoNumero {
+    animation: pulsar 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pulsar {
+  50% {
+    opacity: 0.45;
+  }
 }

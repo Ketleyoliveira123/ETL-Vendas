@@ -17,6 +17,11 @@
   min-width: 0;
 }
 
+/* o título recebe o foco só por programa (troca de página): não é um controle, sem anel */
+.titulo:focus {
+  outline: none;
+}
+
 .titulo {
   font-size: var(--texto-xl);
   font-weight: 650;
@@ -43,6 +48,19 @@
   background: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio);
+}
+
+.topoSecao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.detalheSecao {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
 }
 
 .tituloSecao {

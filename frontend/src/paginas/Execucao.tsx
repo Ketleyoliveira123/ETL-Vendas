@@ -24,6 +24,15 @@ import estilos from './paginas.module.css'
 /** Tentativas automáticas seguidas quando a API pede espera (`Retry-After`). */
 const MAX_TENTATIVAS_AUTO = 12
 
+/**
+ * Depois de uma falha, o próximo passo é um novo upload (um upload tem no máximo uma
+ * execução). Exceção: quando a restauração não foi confirmada, a orientação é verificar
+ * manualmente antes de qualquer nova carga, então a tela não sugere enviar de novo.
+ */
+function podeEnviarDeNovo(execucao: DadosExecucao): boolean {
+  return execucao.estado === 'falhou' && execucao.codigo_erro !== 'falha_tecnica_intervencao_manual'
+}
+
 function DetalhesExecucao({ execucao }: { execucao: DadosExecucao }) {
   const resumo = resumoDaExecucao(execucao)
   return (
@@ -38,6 +47,10 @@ function DetalhesExecucao({ execucao }: { execucao: DadosExecucao }) {
           execucao.estado === 'concluida' ? (
             <Link to="/painel" className={estilos.linkAcao}>
               Ver o painel atualizado
+            </Link>
+          ) : podeEnviarDeNovo(execucao) ? (
+            <Link to="/carga" className={estilos.linkAcao}>
+              Enviar novos arquivos
             </Link>
           ) : undefined
         }

@@ -13,6 +13,9 @@ export const LIMITE_TOTAL_BYTES = 160 * MIB
 /** `TAMANHO_MAXIMO_NOME` da API. */
 export const TAMANHO_MAXIMO_NOME = 255
 
+/** Nome de cada arquivo na tela (o mesmo no seletor e na tabela do upload). */
+export const ROTULO_ARQUIVO: Record<TipoArquivo, string> = { vendas: 'Vendas', clientes: 'Clientes', produtos: 'Produtos' }
+
 export type Selecao = Record<TipoArquivo, File | null>
 
 export const SELECAO_VAZIA: Selecao = { vendas: null, clientes: null, produtos: null }

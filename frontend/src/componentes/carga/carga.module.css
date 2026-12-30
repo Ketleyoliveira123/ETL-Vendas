@@ -14,6 +14,29 @@
   border-color: var(--cor-erro);
 }
 
+/* celular: sem caixa dentro da caixa (a seção já emoldura); um traço separa os três campos */
+@media (max-width: 560px) {
+  .seletor {
+    padding: 0 0 var(--espaco-3);
+    border: 0;
+    border-bottom: 1px solid var(--cor-borda);
+    border-radius: 0;
+    background: none;
+  }
+
+  .seletor:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  /* o problema continua visível sem a moldura: um traço de erro à esquerda */
+  .seletor[data-problema='true'] {
+    padding-left: var(--espaco-3);
+    border-left: 3px solid var(--cor-erro);
+    border-bottom-color: var(--cor-borda);
+  }
+}
+
 .rotuloSeletor {
   font-weight: 600;
 }

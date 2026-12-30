@@ -1,6 +1,7 @@
+/* seis etapas: 3 × 2 em telas largas (nenhuma sobra sozinha numa linha), 2 × 3 nas estreitas, uma por linha no celular */
 .etapas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espaco-2);
   margin: 0;
   padding: 0;
@@ -91,4 +92,16 @@
 .etapa[data-status='nao_executada'] {
   border-style: dashed;
   background: transparent;
+}
+
+@media (max-width: 760px) {
+  .etapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .etapas {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

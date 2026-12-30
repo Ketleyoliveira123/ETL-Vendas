@@ -65,6 +65,23 @@
 /* ---------- abertura ---------- */
 
 .abertura {
+  position: relative;
+  /* a camada da cena não vaza para os lados nem para a seção seguinte */
+  overflow: clip;
+}
+
+/* camada imersiva: a cena 3D cobre a abertura inteira, atrás do texto (só em telas largas) */
+.camadaCena {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.aberturaConteudo {
+  --respiro-abertura: clamp(3rem, 8vw, 6rem);
+
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
@@ -72,7 +89,17 @@
   max-width: var(--largura-conteudo);
   min-height: calc(100svh - var(--altura-cabecalho));
   margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6rem) var(--margem-lateral);
+  padding: var(--respiro-abertura) var(--margem-lateral);
+}
+
+/* o conteúdo fica sobre a cena: só o texto recebe o cursor, o resto (inclusive a coluna do
+   palco) deixa passar para o canvas, que está atrás */
+.aberturaConteudo {
+  pointer-events: none;
+}
+
+.aberturaTexto {
+  pointer-events: auto;
 }
 
 .aberturaTexto {
@@ -177,8 +204,13 @@
   font-size: var(--texto-sm);
 }
 
+/* o palco atravessa o respiro de cima e de baixo: o fluxo usa a altura toda da abertura */
 .aberturaVisual {
+  align-self: stretch;
+  display: grid;
+  align-items: center;
   min-width: 0;
+  margin-block: calc(-1 * var(--respiro-abertura));
 }
 
 /* ---------- problema ---------- */
@@ -208,91 +240,7 @@
   text-wrap: pretty;
 }
 
-/* ---------- fluxo ---------- */
-
-.fases {
-  display: grid;
-  gap: var(--espaco-5);
-  list-style: none;
-  counter-reset: fase;
-}
-
-.fase {
-  position: relative;
-  display: grid;
-  gap: var(--espaco-2);
-  padding-left: 3.5rem;
-  counter-increment: fase;
-}
-
-/* número da fase e a linha que liga uma fase à seguinte */
-.fase::before {
-  content: counter(fase, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--cor-roxo);
-  border-radius: 50%;
-  background: var(--cor-fundo);
-  color: var(--cor-lilas);
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-xs);
-}
-
-.fase:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: calc(1.125rem - 1px);
-  top: 2.5rem;
-  bottom: calc(var(--espaco-5) * -1 + var(--espaco-1));
-  width: 2px;
-  background: linear-gradient(180deg, var(--cor-roxo), rgb(139 92 246 / 15%));
-}
-
-.tituloFase {
-  font-size: var(--texto-xl);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 2.25rem;
-}
-
-.etapas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: var(--espaco-3);
-  margin-top: var(--espaco-3);
-  list-style: none;
-}
-
-.etapa {
-  display: grid;
-  align-content: start;
-  gap: var(--espaco-2);
-  padding: var(--espaco-4) var(--espaco-5);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  background: rgb(19 19 27 / 70%);
-}
-
-.tituloEtapa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--espaco-1) var(--espaco-3);
-  font-size: var(--texto-md);
-  font-weight: 600;
-}
-
-.tituloEtapa code {
-  color: var(--cor-lilas);
-  font-size: var(--texto-xs);
-  font-weight: 400;
-}
+/* ---------- fluxo: narrativa por rolagem em narrativa.module.css ---------- */
 
 /* ---------- garantias ---------- */
 
@@ -486,13 +434,17 @@
 /* ---------- responsivo ---------- */
 
 @media (max-width: 60rem) {
-  .abertura {
+  .aberturaConteudo {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
 
+  /* no celular a cena fica abaixo do texto, de ponta a ponta da tela, sem moldura */
   .aberturaVisual {
-    max-width: 26rem;
+    margin-block: 0;
+    margin-inline: calc(-1 * var(--margem-lateral));
+    /* aqui a cena está dentro da coluna: ela recebe o toque */
+    pointer-events: auto;
   }
 
   .resultadosGrade {
@@ -526,9 +478,5 @@
 
   .numero4 + .numero4 {
     border-top: 1px solid var(--cor-borda);
-  }
-
-  .fase {
-    padding-left: 3rem;
   }
 }

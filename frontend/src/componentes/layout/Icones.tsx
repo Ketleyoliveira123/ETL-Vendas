@@ -76,3 +76,30 @@ export function IconeModulo({ id, ...props }: PropsIcone & { id: IdModulo }) {
   if (id === 'carga') return <IconeCarga {...props} />
   return <IconeSaude {...props} />
 }
+
+/** Gráfico vazio (estado sem itens nos gráficos do Painel). */
+export function IconeGrafico(props: PropsIcone) {
+  return (
+    <Base {...props}>
+      <path d="M3 3v18h18M7 16h4M7 11h8M7 6h11" />
+    </Base>
+  )
+}
+
+/** Vendas registradas (indicador do Painel). */
+export function IconeVendas(props: PropsIcone) {
+  return (
+    <Base {...props}>
+      <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2zM9 7h6M9 11h6M9 15h4" />
+    </Base>
+  )
+}
+
+/** Faturamento (indicador do Painel). */
+export function IconeFaturamento(props: PropsIcone) {
+  return (
+    <Base {...props}>
+      <path d="M2 7h20v10H2zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM5.5 7v10M18.5 7v10" />
+    </Base>
+  )
+}

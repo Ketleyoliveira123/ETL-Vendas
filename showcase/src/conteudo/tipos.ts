@@ -52,6 +52,8 @@ export interface Conteudo {
     preValidacao: string
     painel: string
     etapas: Record<IdEtapa, string>
+    /** instruções do cartão que aparece ao passar o cursor ou tocar num elemento da cena */
+    dica: { aproximar: string; voltar: string; irPara: string }
   }
   problema: {
     titulo: string
@@ -65,6 +67,14 @@ export interface Conteudo {
     fases: Record<IdFase, Topico>
     etapas: Record<IdEtapa, Topico>
     rotuloEtapas: string
+    /** explorador da narrativa por rolagem; {atual} e {total} são trocados pelos números */
+    narrativa: {
+      rotulo: string
+      anterior: string
+      proximo: string
+      posicao: string
+      inicio: string
+    }
   }
   garantias: {
     titulo: string

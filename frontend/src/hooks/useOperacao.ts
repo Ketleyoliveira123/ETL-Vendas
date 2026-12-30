@@ -9,6 +9,8 @@ export type ResultadoOperacao<T> = { ok: true; valor: T } | { ok: false; erro: u
  *   `null`. A trava é síncrona (ref), então dois cliques no mesmo instante não geram
  *   duas requisições.
  * - `emCurso`: o nome da ação em andamento (para desabilitar botões e dar retorno).
+ * - `ocupada()`: há ação em andamento AGORA (lê a trava, não o estado do último render;
+ *   serve a quem decide no meio de um evento, como o bloqueio de navegação).
  * - Ao desmontar, o sinal entregue à ação é cancelado.
  */
 export function useOperacao() {
@@ -38,5 +40,7 @@ export function useOperacao() {
     [],
   )
 
-  return { emCurso, executar }
+  const ocupada = useCallback(() => travada.current, [])
+
+  return { emCurso, executar, ocupada }
 }

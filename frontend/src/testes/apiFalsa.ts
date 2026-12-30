@@ -47,6 +47,8 @@ export interface Chamada {
   url: string
   corpo: BodyInit | null | undefined
   cache: RequestCache | undefined
+  /** O sinal entregue ao fetch (para conferir cancelamentos). */
+  sinal: AbortSignal | undefined
 }
 
 export function criarApiFalsa() {
@@ -55,7 +57,7 @@ export function criarApiFalsa() {
 
   const fetch = vi.fn(async (url: string, init?: RequestInit): Promise<Response> => {
     const metodo = init?.method ?? 'GET'
-    chamadas.push({ metodo, url, corpo: init?.body, cache: init?.cache })
+    chamadas.push({ metodo, url, corpo: init?.body, cache: init?.cache, sinal: init?.signal ?? undefined })
     const fila = roteiros.get(`${metodo} ${url}`)
     if (!fila || fila.length === 0) throw new Error(`sem resposta para ${metodo} ${url}`)
     const proxima = fila.length > 1 ? fila.shift()! : fila[0]!

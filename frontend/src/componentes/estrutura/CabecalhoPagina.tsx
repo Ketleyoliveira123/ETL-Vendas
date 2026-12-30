@@ -15,7 +15,10 @@ export function CabecalhoPagina({ titulo, descricao, acoes }: Props) {
     <header className={estilos.cabecalho}>
       <title>{`${titulo} · SalesFlow`}</title>
       <div className={estilos.textosCabecalho}>
-        <h1 className={estilos.titulo}>{titulo}</h1>
+        {/* tabIndex -1: recebe o foco na troca de página (ver Layout), sem entrar na ordem do Tab */}
+        <h1 className={estilos.titulo} tabIndex={-1}>
+          {titulo}
+        </h1>
         {descricao && <p className={estilos.descricao}>{descricao}</p>}
       </div>
       {acoes && <div className={estilos.acoes}>{acoes}</div>}

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useBlocker, useNavigate, useSearchParams } from 'react-router'
 
 import { api, ErroApi } from '../api/client'
 import { TIPOS_ARQUIVO, type DetalheErro, type Execucao, type PreValidacao, type TipoArquivo, type Upload } from '../api/tipos'
@@ -10,18 +10,26 @@ import { Aviso } from '../componentes/estrutura/Aviso'
 import { Botao } from '../componentes/estrutura/Botao'
 import { CabecalhoPagina } from '../componentes/estrutura/CabecalhoPagina'
 import { Contagens } from '../componentes/estrutura/Contagens'
+import { DialogoConfirmacao } from '../componentes/estrutura/DialogoConfirmacao'
 import { Secao } from '../componentes/estrutura/Secao'
 import { Selo, type TomSelo } from '../componentes/estrutura/Selo'
 import { useOperacao } from '../hooks/useOperacao'
 import { useRequisicao } from '../hooks/useRequisicao'
-import { formatarDataHora, formatarTamanho } from '../util/formatacao'
-import { conferirSelecao, SELECAO_VAZIA, type Selecao } from './carga/arquivos'
+import { formatarDataHora, formatarInteiro, formatarTamanho } from '../util/formatacao'
+import { conferirSelecao, ROTULO_ARQUIVO, SELECAO_VAZIA, type Selecao } from './carga/arquivos'
 import { situacaoDaOperacao } from './carga/situacaoOperacao'
 import { resumoDaExecucao } from './execucao/situacaoExecucao'
 import carga from '../componentes/carga/carga.module.css'
 import estilos from './paginas.module.css'
 
 type Acao = 'envio' | 'pre_validacao' | 'execucao'
+
+/** Como cada ação aparece no pedido para sair da página durante ela. */
+const NOME_ACAO: Record<Acao, string> = {
+  envio: 'O envio dos arquivos',
+  pre_validacao: 'A pré-validação',
+  execucao: 'O início da execução',
+}
 
 interface SituacaoUpload {
   upload: Upload
@@ -67,7 +75,26 @@ export function Carga() {
   const [parametros, setParametros] = useSearchParams()
   const uploadId = parametros.get('upload')
   const navegar = useNavigate()
-  const { emCurso, executar } = useOperacao()
+  const { emCurso, executar, ocupada } = useOperacao()
+  const [confirmandoExecucao, setConfirmandoExecucao] = useState(false)
+
+  // Durante uma ação, sair da página cancela a requisição e a tela deixa de acompanhar o
+  // resultado: navegação interna pede confirmação; fechar ou recarregar a aba, o aviso do
+  // navegador. Sem ação em andamento, nada é bloqueado.
+  const bloqueio = useBlocker(() => ocupada())
+  useEffect(() => {
+    if (emCurso === null) {
+      // a ação terminou com o pedido aberto (ex.: navegação na própria página): some o pedido
+      if (bloqueio.state === 'blocked') bloqueio.reset()
+      return
+    }
+    const aoSair = (evento: BeforeUnloadEvent) => {
+      evento.preventDefault()
+      evento.returnValue = '' // navegadores antigos só mostram o aviso com returnValue
+    }
+    window.addEventListener('beforeunload', aoSair)
+    return () => window.removeEventListener('beforeunload', aoSair)
+  }, [emCurso, bloqueio])
 
   const [selecao, setSelecao] = useState<Selecao>(SELECAO_VAZIA)
   const [erroAcao, setErroAcao] = useState<{ acao: Acao; erro: unknown } | null>(null)
@@ -277,10 +304,37 @@ export function Carga() {
                 Executa o ETL com estes arquivos e troca o banco operacional ao final, com backup verificado antes.
               </p>
               <div>
-                <Botao variante="principal" disabled={ocupado} onClick={() => void iniciarExecucao(situacao.upload.id)}>
+                <Botao variante="principal" disabled={ocupado} onClick={() => setConfirmandoExecucao(true)}>
                   {emCurso === 'execucao' ? 'Iniciando…' : 'Executar ETL'}
                 </Botao>
               </div>
+              {confirmandoExecucao && (
+                <DialogoConfirmacao
+                  titulo="Executar o ETL com este upload?"
+                  rotuloConfirmar="Confirmar e executar"
+                  rotuloCancelar="Cancelar"
+                  aoCancelar={() => setConfirmandoExecucao(false)}
+                  aoConfirmar={() => {
+                    setConfirmandoExecucao(false)
+                    void iniciarExecucao(situacao.upload.id)
+                  }}
+                >
+                  <p>
+                    A execução pode <strong>substituir os dados do banco operacional</strong> pelos dados deste
+                    upload
+                    {situacao.upload.pre_aprovadas !== undefined &&
+                      ` (${formatarInteiro(situacao.upload.pre_aprovadas)} linhas aprovadas na pré-validação)`}
+                    .
+                  </p>
+                  <ul>
+                    <li>Antes da promoção (a troca do banco), o sistema prepara um backup do banco atual e o verifica.</li>
+                    <li>
+                      Se alguma etapa falhar, valem os mecanismos de segurança e recuperação já existentes. O resultado
+                      aparece no acompanhamento da execução.
+                    </li>
+                  </ul>
+                </DialogoConfirmacao>
+              )}
             </>
           )}
 
@@ -293,6 +347,21 @@ export function Carga() {
           )}
         </Secao>
       </div>
+
+      {bloqueio.state === 'blocked' && emCurso !== null && (
+        <DialogoConfirmacao
+          titulo="Sair durante uma operação?"
+          rotuloConfirmar="Sair mesmo assim"
+          rotuloCancelar="Continuar nesta página"
+          aoCancelar={() => bloqueio.reset()}
+          aoConfirmar={() => bloqueio.proceed()}
+        >
+          <p>
+            {NOME_ACAO[emCurso as Acao]} ainda está em andamento. Se sair agora, esta página deixa de acompanhar a
+            operação e o resultado dela pode não ser exibido.
+          </p>
+        </DialogoConfirmacao>
+      )}
     </>
   )
 }
@@ -319,7 +388,7 @@ function ArquivosDoUpload({ upload }: { upload: Upload }) {
         <tbody>
           {arquivos.map((a) => (
             <tr key={a.tipo}>
-              <td>{a.tipo}</td>
+              <td>{ROTULO_ARQUIVO[a.tipo]}</td>
               <td className={carga.quebra}>{a.nome_original}</td>
               <td className={carga.numero}>{formatarTamanho(a.tamanho_bytes)}</td>
             </tr>

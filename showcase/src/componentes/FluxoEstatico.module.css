@@ -4,6 +4,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  height: 100%;
   gap: var(--espaco-3);
   padding: var(--espaco-5);
   border: 1px solid var(--cor-borda);
@@ -138,4 +140,24 @@
 
 .destino .marcador::after {
   background: #fff;
+}
+
+/* explorador de etapas: a etapa em foco acende e as demais recuam */
+.no {
+  transition: opacity var(--transicao), color var(--transicao);
+}
+
+.comFoco .no:not(.emFoco) {
+  opacity: 0.45;
+}
+
+.emFoco {
+  color: var(--cor-lilas-claro);
+  font-weight: 650;
+}
+
+.emFoco .marcador::after {
+  background: var(--cor-lilas-claro);
+  border-color: var(--cor-lilas-claro);
+  box-shadow: 0 0 10px 2px rgb(167 139 250 / 70%);
 }

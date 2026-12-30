@@ -9,6 +9,8 @@ import { ContagemRegressiva } from '../componentes/estrutura/ContagemRegressiva'
 import { Secao } from '../componentes/estrutura/Secao'
 import { BarrasHorizontais, type ItemBarra } from '../componentes/painel/BarrasHorizontais'
 import { Indicador } from '../componentes/painel/Indicador'
+import { IconeFaturamento, IconeVendas } from '../componentes/layout/Icones'
+import painel from '../componentes/painel/painel.module.css'
 import { useRequisicao } from '../hooks/useRequisicao'
 import { formatarHora, formatarInteiro, formatarMoeda } from '../util/formatacao'
 import { lerPainel, ordenarParaExibicao, type DadosPainel } from './painel/dadosPainel'
@@ -43,29 +45,87 @@ function itensProdutos(itens: ProdutoVendido[]): ItemBarra[] {
   }))
 }
 
+const SEM_VENDAS = 'Nenhuma venda registrada no banco operacional.'
+
+/** "3 cidades" / "1 produto": quantos itens a API devolveu (nenhum cálculo novo). */
+const quantos = (n: number, singular: string, plural: string) => `${formatarInteiro(n)} ${n === 1 ? singular : plural}`
+
 function ConteudoPainel({ dados, atualizando }: { dados: DadosPainel; atualizando: boolean }) {
+  const cidades = dados.faturamentoPorCidade.itens
+  const produtos = dados.produtosMaisVendidos.itens
   return (
     <div className={estilos.painel} aria-busy={atualizando}>
       <dl className={estilos.indicadores}>
-        <Indicador titulo={dados.totalVendas.titulo} valor={formatarInteiro(dados.totalVendas.valor)} />
-        <Indicador titulo={dados.faturamentoTotal.titulo} valor={formatarMoeda(dados.faturamentoTotal.valor)} />
+        <Indicador
+          titulo={dados.totalVendas.titulo}
+          valor={formatarInteiro(dados.totalVendas.valor)}
+          icone={<IconeVendas />}
+        />
+        <Indicador
+          titulo={dados.faturamentoTotal.titulo}
+          valor={formatarMoeda(dados.faturamentoTotal.valor)}
+          icone={<IconeFaturamento />}
+        />
       </dl>
       <div className={estilos.graficos}>
-        <Secao titulo={dados.faturamentoPorCidade.titulo}>
+        <Secao
+          titulo={dados.faturamentoPorCidade.titulo}
+          detalhe={cidades.length > 0 ? quantos(cidades.length, 'cidade', 'cidades') : undefined}
+        >
           <BarrasHorizontais
             rotulo={dados.faturamentoPorCidade.titulo}
-            itens={itensCidades(dados.faturamentoPorCidade.itens)}
-            vazio="Nenhuma venda registrada no banco operacional."
+            itens={itensCidades(cidades)}
+            vazio={SEM_VENDAS}
+            rotulosBotao={{
+              todos: (n) => `Mostrar as ${formatarInteiro(n)} cidades`,
+              primeiros: (n) => `Mostrar só as ${n} primeiras`,
+            }}
           />
         </Secao>
-        <Secao titulo={dados.produtosMaisVendidos.titulo}>
+        <Secao
+          titulo={dados.produtosMaisVendidos.titulo}
+          detalhe={produtos.length > 0 ? quantos(produtos.length, 'produto', 'produtos') : undefined}
+        >
           <BarrasHorizontais
             rotulo={dados.produtosMaisVendidos.titulo}
-            itens={itensProdutos(dados.produtosMaisVendidos.itens)}
+            itens={itensProdutos(produtos)}
             ranking
-            vazio="Nenhuma venda registrada no banco operacional."
+            vazio={SEM_VENDAS}
+            rotulosBotao={{
+              todos: (n) => `Mostrar os ${formatarInteiro(n)} produtos`,
+              primeiros: (n) => `Mostrar só os ${n} primeiros`,
+            }}
           />
         </Secao>
+      </div>
+    </div>
+  )
+}
+
+/** Carregamento: o esboço do painel (sem números), com o aviso para leitor de tela. */
+function EsbocoPainel() {
+  return (
+    <div className={painel.esboco}>
+      <p className="somente-leitor-de-tela" role="status">
+        Carregando painel…
+      </p>
+      <div className={estilos.indicadores} aria-hidden="true">
+        {[1, 2].map((n) => (
+          <div key={n} className={painel.esbocoCartao}>
+            <div className={painel.esbocoLinha} style={{ width: '40%' }} />
+            <div className={painel.esbocoNumero} />
+          </div>
+        ))}
+      </div>
+      <div className={estilos.graficos} aria-hidden="true">
+        {[1, 2].map((n) => (
+          <div key={n} className={painel.esbocoCartao}>
+            <div className={painel.esbocoLinha} style={{ width: '35%' }} />
+            {[90, 70, 55, 35].map((largura) => (
+              <div key={largura} className={painel.esbocoLinha} style={{ width: `${largura}%` }} />
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -105,7 +165,8 @@ function AvisoDoPainel({
     )
 
   return (
-    <Aviso tom={TOM[situacao.tipo]} titulo={situacao.titulo} acoes={acoes}>
+    // sem dados na tela, o aviso ocupa o lugar do painel (em destaque); com dados, fica acima deles
+    <Aviso tom={TOM[situacao.tipo]} titulo={situacao.titulo} acoes={acoes} destaque={exibindoDe === null}>
       <p>{situacao.texto}</p>
       {consultando ? (
         <p>Consultando novamente…</p>
@@ -156,11 +217,7 @@ export function Painel() {
       />
 
       <div className={estilos.corpoPainel}>
-        {carregando && !exibido && !situacao && (
-          <p className={estilos.carregando} role="status" aria-busy="true">
-            Carregando painel…
-          </p>
-        )}
+        {carregando && !exibido && !situacao && <EsbocoPainel />}
 
         {situacao && (
           <AvisoDoPainel

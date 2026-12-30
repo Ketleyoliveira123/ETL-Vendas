@@ -53,6 +53,11 @@ export const pt: Conteudo = {
       backup: 'Backup',
       promocao: 'Promoção',
     },
+    dica: {
+      aproximar: 'Clique ou toque para aproximar',
+      voltar: 'Clique ou toque de novo para voltar',
+      irPara: 'Clique ou toque para ir a este passo',
+    },
   },
   problema: {
     titulo: 'O problema',
@@ -72,6 +77,13 @@ export const pt: Conteudo = {
     introducao:
       'Nenhuma etapa escreve no banco que está em uso. Todo o trabalho acontece numa cópia, e o banco operacional muda só no fim, de uma vez.',
     rotuloEtapas: 'Etapas da execução',
+    narrativa: {
+      rotulo: 'Percorrer o fluxo',
+      anterior: 'Passo anterior',
+      proximo: 'Próximo passo',
+      posicao: 'Passo {atual} de {total}',
+      inicio: '{total} passos, do upload ao painel',
+    },
     fases: {
       upload: {
         titulo: 'Upload',
